@@ -36,6 +36,7 @@ coverage/
 # Temp
 tmp/
 temp/
+.plan
 
 # Standalone build artifact
 OCBP-Racer-standalone.zip
@@ -44,6 +45,7 @@ OCBP-Racer-standalone.zip
 # assets/models/
 # assets/textures/
 # assets/audio/
+assets/audio/engines/Examples/
 .bmad-loop/runs/
 .bmad-loop/cache/
 .bmad-loop/policy.toml

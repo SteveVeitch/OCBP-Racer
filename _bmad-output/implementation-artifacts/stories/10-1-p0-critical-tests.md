@@ -1,0 +1,80 @@
+---
+id: 10-1-p0-critical-tests
+epic: 10
+title: P0 Critical Unit Tests
+status: ready-for-dev
+frs:
+  - FR1
+  - FR4
+  - FR5
+  - FR15
+  - AR5
+  - AR8
+  - AR9
+---
+
+# Story 10.1: P0 Critical Unit Tests
+
+As a **developer**,
+I want **automated unit tests for the 7 P0 critical path scenarios**,
+So that **core game correctness is validated on every commit and high-priority risks (R1, R2, R7) are mitigated**.
+
+**Acceptance Criteria:**
+
+**Given** the game loop runs with fixed timestep physics
+**When** the physics accumulator processes frames
+**Then** step size is exactly 8.33ms (120 Hz)
+**And** multiple steps can run per frame when frame time exceeds step size
+**And** frame time is capped at 0.1s (spiral of death prevention)
+**And** tests verify: `physics.step(8.33ms)`, accumulator overflow, frame cap boundary
+
+**Given** the state machine manages game flow
+**When** valid transitions are triggered
+**Then** MENU → CAR_SELECT → TRACK_SELECT → COUNTDOWN → RACING → RESULTS → MENU succeeds
+**And** invalid transitions (e.g. MENU → RACING) are rejected
+**And** current state is tracked correctly after each transition
+**And** tests verify: all valid paths, invalid path rejection, state tracking
+
+**Given** a car experiences physics explosion or goes airborne
+**When** position contains NaN values
+**Then** position resets to (0, 0.5, 0)
+**And** velocity is zeroed (0, 0, 0)
+**And** angular velocity is zeroed (0, 0, 0)
+**And** tests verify: NaN detection, reset values, edge cases (partial NaN, all components)
+
+**Given** a track has checkpoints configured
+**When** the car crosses checkpoints
+**Then** checkpoints must be passed in sequential order (0 → 1 → ... → N-1 → 0)
+**And** skipping a checkpoint invalidates the sequence
+**And** crossing checkpoint 0 after the last checkpoint increments the lap counter
+**And** tests verify: sequential pass, skip rejection, lap increment, wrap-around
+
+**Given** a race has scoring rules (10/7/5/2 for 1st/2nd/3rd/4th)
+**When** positions are determined
+**Then** correct points are assigned per position
+**And** ties are handled (same time = same position logic)
+**And** DNF entries receive 0 points
+**And** tests verify: each position, tie handling, DNF case
+
+**Given** a full race session runs end-to-end
+**When** the player navigates from menu to results
+**Then** the E2E flow completes: menu → car select → track select → countdown → racing → results → menu
+**And** all transitions render correctly
+**And** race results display position, points, time, wall hits, top speed
+**And** Playwright test verifies: canvas visible at each stage, results data present
+
+**Given** the game loop prevents frame time from growing unbounded
+**When** a frame takes longer than 0.1s
+**Then** delta time is clamped to 0.1s
+**And** physics does not run more steps than the cap allows
+**And** tests verify: normal frame, capped frame, extreme frame (1s+)
+
+**Test Conventions:**
+
+- Unit test files: `src/<module>/<ClassName>.test.ts`
+- E2E test files: `src/e2e/<name>.spec.ts`
+- Imports: `{ describe, it, expect, beforeEach, vi } from 'vitest'` (unit), `{ test, expect } from '@playwright/test'` (E2E)
+- Describe block format: `'<ClassName> (10-1-UNIT-XX)'`
+- localStorage mock: IIFE pattern with `vi.stubGlobal('localStorage', localStorageMock)`
+- beforeEach: always `vi.clearAllMocks()` + fresh instance
+- E2E startup: `goto('/')` → 2s wait → `waitForSelector('canvas')` → `keyboard.press('Space')` → 4s countdown wait

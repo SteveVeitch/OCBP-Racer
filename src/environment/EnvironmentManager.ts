@@ -230,7 +230,7 @@ export class EnvironmentManager {
     this.directionalLight.shadow.camera.bottom = -100
     this.scene.add(this.ambientLight)
     this.scene.add(this.directionalLight)
-    this.scene.fog = new THREE.Fog(0x0a0a15, 40, 160)
+    this.scene.fog = new THREE.FogExp2(0x0a0a15, 0.006)
     this.scene.background = new THREE.Color(0x050510)
   }
 
@@ -295,7 +295,7 @@ export class EnvironmentManager {
     }))
   }
 
-  applyTimeOfDay(preset: TimeOfDayPreset, envIntensity = 0.4): void {
+  applyTimeOfDay(preset: TimeOfDayPreset, envIntensity = 0.06): void {
     this.fogStartNear = preset.fogNear
     this.fogStartFar = preset.fogFar
     this.fogColor = preset.fogColor.clone()
@@ -312,10 +312,12 @@ export class EnvironmentManager {
     if (preset.hdrPath && this.hdrCache.has(preset.hdrPath)) {
       const envMap = this.hdrCache.get(preset.hdrPath)!
       this.scene.background = envMap
+      this.scene.backgroundIntensity = 0.03
       this.scene.environment = envMap
       this.scene.environmentIntensity = envIntensity
     } else {
       this.scene.background = preset.skyColor.clone()
+      this.scene.backgroundIntensity = 1.0
       this.scene.environment = null
       this.scene.environmentIntensity = 1.0
     }
@@ -335,6 +337,11 @@ export class EnvironmentManager {
       this.scene.fog.color.copy(this.fogColor)
       this.scene.fog.near = near
       this.scene.fog.far = far
+    } else if (this.scene.fog instanceof THREE.FogExp2) {
+      this.scene.fog.color.copy(this.fogColor)
+      this.scene.fog.density = this.weatherFogAdd > 0
+        ? 0.006 * (1 + this.weatherFogAdd * 0.5)
+        : 0.006
     }
   }
 

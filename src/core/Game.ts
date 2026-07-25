@@ -296,7 +296,7 @@ export class Game {
       new THREE.Vector2(window.innerWidth, window.innerHeight),
       0.4,
       0.5,
-      0.7
+      1.5
     )
     this.composer.addPass(this.bloomPass)
     this.applyGraphicsQuality()
@@ -357,12 +357,14 @@ export class Game {
         break
       case 'medium':
         this.bloomPass.strength = 0.35
+        this.bloomPass.threshold = 1.5
         this.bloomPass.enabled = true
         this.bloomPass.resolution.set(window.innerWidth / 2, window.innerHeight / 2)
         this.renderer.setPixelRatio(1)
         break
       case 'high':
         this.bloomPass.strength = 0.5
+        this.bloomPass.threshold = 1.5
         this.bloomPass.enabled = true
         this.bloomPass.resolution.set(window.innerWidth, window.innerHeight)
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
@@ -443,7 +445,7 @@ export class Game {
     const timeOfDay = getTrackTimeOfDay(def, this.state.getSettings().todOverride)
     const weatherOverride = this.state.getSettings().weatherOverride
     const weather = getTrackWeather(def, weatherOverride)
-    this.environment.applyTimeOfDay(timeOfDay, def.id === 'midnight-circuit' ? 0.15 : 0.4)
+    this.environment.applyTimeOfDay(timeOfDay, def.id === 'midnight-circuit' ? 0.04 : 0.06)
     this.renderer.toneMappingExposure = 0.7
     this.environment.applyWeather(weather)
     const mods = combineModifiers(
@@ -649,7 +651,7 @@ export class Game {
       this.previewComposer.addPass(new RenderPass(this.previewScene, this.previewCamera))
       const bloom = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.3, 0.5, 0.7
+        0.3, 0.5, 1.5
       )
       this.previewComposer.addPass(bloom)
     }
@@ -698,6 +700,8 @@ export class Game {
     )
     this.previewCamera!.lookAt(0, 0.6, 0)
 
+    this.renderer.setRenderTarget(null)
+    this.renderer.clear()
     this.previewComposer!.render()
   }
 
@@ -1265,6 +1269,7 @@ export class Game {
   }
 
   private render(): void {
+    this.renderer.setRenderTarget(null)
     if (this.bloomPass.enabled) {
       this.composer.render()
     } else {

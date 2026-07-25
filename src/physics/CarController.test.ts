@@ -75,7 +75,7 @@ describe('CarController (10-2-UNIT-01)', () => {
         (c: any) => c[0].x < 0 || c[0].z < 0
       )
       expect(brakeImpulse).toBeDefined()
-      const magnitude = Math.sqrt(brakeImpulse[0].x ** 2 + brakeImpulse[0].z ** 2)
+      const magnitude = Math.sqrt(brakeImpulse![0].x ** 2 + brakeImpulse![0].z ** 2)
       expect(magnitude).toBeCloseTo(2000, 0)
     })
 
@@ -88,7 +88,7 @@ describe('CarController (10-2-UNIT-01)', () => {
         (c: any) => c[0].x < 0 || c[0].z < 0
       )
       expect(brakeImpulse).toBeDefined()
-      const magnitude = Math.sqrt(brakeImpulse[0].x ** 2 + brakeImpulse[0].z ** 2)
+      const magnitude = Math.sqrt(brakeImpulse![0].x ** 2 + brakeImpulse![0].z ** 2)
       const speedScale = 0.3 + 0.7 * Math.min(1, 2 / 10)
       expect(speedScale).toBeCloseTo(0.44, 2)
       expect(magnitude).toBeCloseTo(2000 * speedScale, 0)
@@ -106,7 +106,7 @@ describe('CarController (10-2-UNIT-01)', () => {
         }
       )
       expect(reverseImpulse).toBeDefined()
-      const magnitude = Math.sqrt(reverseImpulse[0].x ** 2 + reverseImpulse[0].z ** 2)
+      const magnitude = Math.sqrt(reverseImpulse![0].x ** 2 + reverseImpulse![0].z ** 2)
       expect(magnitude).toBeCloseTo(800 * 0.4, 0)
     })
 

@@ -394,7 +394,7 @@ export class AIController {
     let closestT = 0
     let closestDist = Infinity
 
-    const searchSteps = 20
+    const searchSteps = 50
     for (let i = 0; i < searchSteps; i++) {
       const testT = (this.targetT + i / searchSteps) % 1
       const point = this.spline.getPoint(testT)

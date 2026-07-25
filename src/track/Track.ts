@@ -149,8 +149,8 @@ export class Track {
   getRoadHeight(position: THREE.Vector3): number {
     let closestT = 0
     let closestDist = Infinity
-    for (let i = 0; i < 50; i++) {
-      const t = i / 50
+    for (let i = 0; i < 200; i++) {
+      const t = i / 200
       const point = this.spline.getPoint(t)
       const dx = position.x - point.x
       const dz = position.z - point.z

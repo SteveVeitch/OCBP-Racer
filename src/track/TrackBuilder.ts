@@ -323,36 +323,42 @@ export class TrackBuilder {
     divisions: number
   ): void {
     const halfWidth = this.config.roadWidth / 2 + this.config.barrierOffset
-    const step = Math.max(1, Math.floor(divisions / 20))
+    const step = Math.max(1, Math.floor(divisions / 40))
 
     for (const side of [-1, 1]) {
       const bodyDesc = RAPIER.RigidBodyDesc.fixed()
       const body = world.createRigidBody(bodyDesc)
       this.rigidBodies.push(body)
 
-      for (let i = 0; i < divisions; i += step) {
-        const t = i / divisions
-        const tNext = Math.min((i + step) / divisions, 1)
+      let prevPoint: THREE.Vector3 | null = null
+
+      for (let i = 0; i <= divisions; i += step) {
+        const t = Math.min(i / divisions, 1)
         const point = spline.getPoint(t)
-        const pointNext = spline.getPoint(tNext)
         const right = spline.getRightVector(t)
 
         _scratchVec.copy(point).addScaledVector(right, side * halfWidth)
-        _scratchVec2.copy(pointNext).addScaledVector(right, side * halfWidth)
 
-        const length = _scratchVec.distanceTo(_scratchVec2)
-        if (length < 0.1) continue
+        if (prevPoint) {
+          const length = prevPoint.distanceTo(_scratchVec)
+          if (length < 0.1) {
+            prevPoint = _scratchVec.clone()
+            continue
+          }
 
-        _scratchVec3.copy(_scratchVec).add(_scratchVec2).multiplyScalar(0.5)
+          _scratchVec3.copy(prevPoint).add(_scratchVec).multiplyScalar(0.5)
 
-        _scratchVec4.copy(_scratchVec2).sub(_scratchVec).normalize()
-        const angle = Math.atan2(_scratchVec4.x, _scratchVec4.z)
+          _scratchVec4.copy(_scratchVec).sub(prevPoint).normalize()
+          const angle = Math.atan2(_scratchVec4.x, _scratchVec4.z)
 
-        const colliderDesc = RAPIER.ColliderDesc.cuboid(0.5, 0.5, length / 2)
-        colliderDesc.setTranslation(_scratchVec3.x, _scratchVec3.y + 0.5, _scratchVec3.z)
-        _scratchQuat.setFromAxisAngle(_axisY, angle)
-        colliderDesc.setRotation(_scratchQuat)
-        world.createCollider(colliderDesc, body)
+          const colliderDesc = RAPIER.ColliderDesc.cuboid(0.5, 0.5, length / 2)
+          colliderDesc.setTranslation(_scratchVec3.x, _scratchVec3.y + 0.5, _scratchVec3.z)
+          _scratchQuat.setFromAxisAngle(_axisY, angle)
+          colliderDesc.setRotation(_scratchQuat)
+          world.createCollider(colliderDesc, body)
+        }
+
+        prevPoint = _scratchVec.clone()
       }
     }
   }

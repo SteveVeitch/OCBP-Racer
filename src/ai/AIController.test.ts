@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 
 const DIFFICULTY_PROFILES = {
   easy: {
@@ -43,7 +43,15 @@ const DIFFICULTY_PROFILES = {
   },
 }
 
-describe('AI Difficulty Profiles', () => {
+type DifficultyKey = keyof typeof DIFFICULTY_PROFILES
+
+function getProfile(difficulty: DifficultyKey) {
+  return DIFFICULTY_PROFILES[difficulty]
+}
+
+describe('AI Difficulty Profiles (10-2-UNIT-02)', () => {
+  beforeEach(() => {})
+
   it('has exactly 4 profiles', () => {
     expect(Object.keys(DIFFICULTY_PROFILES)).toHaveLength(4)
   })
@@ -76,7 +84,7 @@ describe('AI Difficulty Profiles', () => {
     }
   })
 
-  it('pro profile has max speed multiplier', () => {
+  it('expert profile has max speed multiplier', () => {
     expect(DIFFICULTY_PROFILES.expert.speedMultiplier).toBe(1.0)
   })
 
@@ -92,5 +100,57 @@ describe('AI Difficulty Profiles', () => {
       expect(profile.steerSmoothing).toBeLessThanOrEqual(1.0)
       expect(profile.recoveryTimeout).toBeGreaterThan(0)
     }
+  })
+
+  describe('exact parameter values per difficulty', () => {
+    it('easy: speed=0.55, aggro=0.15, recovery=8.0, smooth=0.15', () => {
+      const p = getProfile('easy')
+      expect(p.speedMultiplier).toBe(0.55)
+      expect(p.aggressiveness).toBe(0.15)
+      expect(p.recoveryTimeout).toBe(8.0)
+      expect(p.steerSmoothing).toBe(0.15)
+    })
+
+    it('normal: speed=0.75, aggro=0.4, recovery=5.0, smooth=0.08', () => {
+      const p = getProfile('normal')
+      expect(p.speedMultiplier).toBe(0.75)
+      expect(p.aggressiveness).toBe(0.4)
+      expect(p.recoveryTimeout).toBe(5.0)
+      expect(p.steerSmoothing).toBe(0.08)
+    })
+
+    it('hard: speed=0.92, aggro=0.7, recovery=3.0, smooth=0.04', () => {
+      const p = getProfile('hard')
+      expect(p.speedMultiplier).toBe(0.92)
+      expect(p.aggressiveness).toBe(0.7)
+      expect(p.recoveryTimeout).toBe(3.0)
+      expect(p.steerSmoothing).toBe(0.04)
+    })
+
+    it('expert: speed=1.0, aggro=0.9, recovery=2.0, smooth=0.02', () => {
+      const p = getProfile('expert')
+      expect(p.speedMultiplier).toBe(1.0)
+      expect(p.aggressiveness).toBe(0.9)
+      expect(p.recoveryTimeout).toBe(2.0)
+      expect(p.steerSmoothing).toBe(0.02)
+    })
+  })
+
+  describe('profile selection by difficulty string', () => {
+    it('returns easy profile for "easy"', () => {
+      expect(getProfile('easy')).toBe(DIFFICULTY_PROFILES.easy)
+    })
+
+    it('returns normal profile for "normal"', () => {
+      expect(getProfile('normal')).toBe(DIFFICULTY_PROFILES.normal)
+    })
+
+    it('returns hard profile for "hard"', () => {
+      expect(getProfile('hard')).toBe(DIFFICULTY_PROFILES.hard)
+    })
+
+    it('returns expert profile for "expert"', () => {
+      expect(getProfile('expert')).toBe(DIFFICULTY_PROFILES.expert)
+    })
   })
 })

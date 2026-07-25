@@ -3,7 +3,7 @@ title: 'Physics & AI Unit Tests'
 type: 'chore'
 created: '2026-07-25'
 status: 'in-progress'
-baseline_revision: '52456a2'
+baseline_revision: '3e1d494f6636f5d981d9d2ea1af5b29227c494b3'
 review_loop_iteration: 0
 followup_review_recommended: false
 context: []

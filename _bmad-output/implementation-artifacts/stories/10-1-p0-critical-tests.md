@@ -93,3 +93,23 @@ So that **core game correctness is validated on every commit and high-priority r
   - `[high]` `[patch]` getPoints() used `||` instead of `??` for undefined — fixed to `?? 0` for explicit null/undefined handling
   - `[medium]` `[patch]` NaN time bypasses DNF check in resolvePositions() — added NaN-to-DNF coalescing before sort
   - `[low]` `[patch]` No boundary tests for empty array, NaN, single racer — added 3 edge case tests
+
+## Auto Run Result
+
+**Summary:** Implemented 7 P0 critical unit test scenarios covering physics accumulator, state machine transitions, NaN guard, checkpoint validation, scoring (ties + DNF), E2E race flow, and frame time capping. Added `VALID_TRANSITIONS` map to StateMachine and `resolvePositions()` with tie/DNF handling to ScoreCalculator.
+
+**Files Changed:**
+- `src/core/StateMachine.ts` — Added transition validation map, boolean return
+- `src/racing/ScoreCalculator.ts` — Added DNF_SENTINEL, resolvePositions(), NaN guard
+- `src/core/GameLoop.test.ts` — +1 extreme frame test
+- `src/core/StateMachine.test.ts` — +23 transition validation tests
+- `src/racing/ScoreCalculator.test.ts` — +15 tie/DNF/boundary tests
+- `src/e2e/full-race-flow.spec.ts` — +1 results screen verification
+
+**Review Breakdown:** 3 patches applied, 2 deferred, 5 rejected
+
+**Follow-up Review:** false — patches were localized (null coalescing, NaN guard, 3 boundary tests)
+
+**Verification:** `npm run test` → 12 files, 172 tests passing
+
+**Residual Risks:** MENU→DEMO transition not in VALID_TRANSITIONS map (deferred); transition() return value unchecked by callers (deferred)

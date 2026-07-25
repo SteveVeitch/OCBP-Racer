@@ -338,13 +338,20 @@ export class CarController {
       this.body.setAngvel({ x: 0, y: 0, z: 0 }, true)
       return
     }
-    const minY = this.roadHeight + 0.5
-    if (pos.y < minY) {
-      this.body.setTranslation({ x: pos.x, y: minY, z: pos.z }, true)
-    }
+    const targetY = this.roadHeight + 0.5
     const vel = this.body.linvel()
-    if (Math.abs(vel.y) > 1e-4) {
-      this.body.setLinvel({ x: vel.x, y: 0, z: vel.z }, true)
+    if (pos.y <= targetY) {
+      // At or below road — snap to surface and kill all Y velocity
+      this.body.setTranslation({ x: pos.x, y: targetY, z: pos.z }, true)
+      if (Math.abs(vel.y) > 1e-4) {
+        this.body.setLinvel({ x: vel.x, y: 0, z: vel.z }, true)
+      }
+    } else {
+      // Above road (airborne) — zero upward velocity to prevent collision
+      // launches, but preserve downward velocity so gravity accumulates
+      if (vel.y > 0) {
+        this.body.setLinvel({ x: vel.x, y: 0, z: vel.z }, true)
+      }
     }
   }
 

@@ -10,7 +10,7 @@ export class PhysicsWorld {
   private carFactory!: CarFactory
 
   constructor() {
-    this.gravity = { x: 0, y: -9.81, z: 0 }
+    this.gravity = { x: 0, y: -30, z: 0 }
   }
 
   async init(): Promise<void> {
@@ -21,16 +21,6 @@ export class PhysicsWorld {
     await (RAPIER.init as (arg: ArrayBuffer) => Promise<void>)(wasmBytes)
     this.world = new RAPIER.World(this.gravity)
     this.carFactory = new CarFactory(this.world)
-    this.createGround()
-  }
-
-  private createGround(): void {
-    const groundBodyDesc = RAPIER.RigidBodyDesc.fixed()
-    groundBodyDesc.setTranslation(0, -0.1, 0)
-    const groundBody = this.world.createRigidBody(groundBodyDesc)
-
-    const groundColliderDesc = RAPIER.ColliderDesc.cuboid(100, 0.1, 100)
-    this.world.createCollider(groundColliderDesc, groundBody)
   }
 
   createCarWithFactory(carId: string, scene: THREE.Scene): CarController {

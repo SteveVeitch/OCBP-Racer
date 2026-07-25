@@ -97,7 +97,7 @@ development_status:
   epic-9-retrospective: optional
 
   # Epic 10: Quality & Validation
-  epic-10: backlog
-  10-1-p0-critical-tests: ready-for-dev
-  10-2-physics-ai-tests: backlog
+  epic-10: in-progress
+  10-1-p0-critical-tests: done
+  10-2-physics-ai-tests: ready-for-dev
   10-3-e2e-test-automation: backlog

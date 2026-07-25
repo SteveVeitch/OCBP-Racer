@@ -73,7 +73,7 @@ function saveSettings(settings: GameSettings): void {
 }
 
 const VALID_TRANSITIONS: Record<GameState, GameState[]> = {
-  MENU: ['CAR_SELECT', 'SETTINGS', 'LEADERBOARD'],
+  MENU: ['CAR_SELECT', 'SETTINGS', 'LEADERBOARD', 'DEMO'],
   CAR_SELECT: ['CAR_PREVIEW', 'TRACK_SELECT', 'MENU'],
   CAR_PREVIEW: ['CAR_SELECT', 'TRACK_SELECT'],
   TRACK_SELECT: ['COUNTDOWN', 'CAR_SELECT', 'SETTINGS'],

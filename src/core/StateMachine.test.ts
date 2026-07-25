@@ -120,8 +120,8 @@ describe('StateMachine', () => {
     })
 
     it('sets and gets track', () => {
-      sm.setSelectedTrack('sunset-boulevard')
-      expect(sm.getSelectedTrack()).toBe('sunset-boulevard')
+      sm.setSelectedTrack('spa-francorchamps')
+      expect(sm.getSelectedTrack()).toBe('spa-francorchamps')
     })
   })
 
@@ -139,6 +139,17 @@ describe('StateMachine', () => {
     it('allows MENU → LEADERBOARD', () => {
       expect(sm.transition('LEADERBOARD')).toBe(true)
       expect(sm.getCurrent()).toBe('LEADERBOARD')
+    })
+
+    it('allows MENU → DEMO', () => {
+      expect(sm.transition('DEMO')).toBe(true)
+      expect(sm.getCurrent()).toBe('DEMO')
+    })
+
+    it('allows DEMO → MENU', () => {
+      sm.transition('DEMO')
+      expect(sm.transition('MENU')).toBe(true)
+      expect(sm.getCurrent()).toBe('MENU')
     })
 
     it('allows CAR_SELECT → CAR_PREVIEW', () => {

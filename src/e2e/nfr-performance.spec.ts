@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test'
 
 const PERFORMANCE_ITERATIONS = 3
-const FPS_THRESHOLD = 55
 const LOAD_TIME_THRESHOLD = 5000
 
 test.describe('NFR Performance Benchmarks', () => {

@@ -1,9 +1,15 @@
 # Deferred Work Ledger
 
-- source_spec: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
-  summary: No MENU → DEMO transition in VALID_TRANSITIONS map — demo mode activation likely bypasses state machine
-  evidence: DEMO state exists in the map with `DEMO: ['MENU']` as an exit, but no state has DEMO as a valid target
+## Resolved
 
-- source_spec: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
-  summary: transition() now returns boolean but existing callers do not check the return value
-  evidence: All existing callers use void-style calls like `sm.transition('CAR_SELECT')` without capturing the result
+- [x] **DEMO transition missing from VALID_TRANSITIONS** (resolved 2026-07-25)
+  - Source: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
+  - Fix: Added `'DEMO'` to MENU's valid targets in `src/core/StateMachine.ts`
+  - Tests: Added MENU→DEMO and DEMO→MENU transition tests in `StateMachine.test.ts`
+
+## Open
+
+- [ ] **transition() return value ignored by existing callers**
+  - Source: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
+  - Detail: ~100 callers in `Game.ts`, `UIManager.ts`, `test-harness.ts` use void-style calls
+  - Decision needed: Should callers check return value and handle failure gracefully, or is silent failure acceptable for existing code paths?

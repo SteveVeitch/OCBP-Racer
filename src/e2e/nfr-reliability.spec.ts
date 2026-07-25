@@ -11,7 +11,7 @@ test.describe('NFR Reliability Tests', () => {
     // Note: Playwright cannot easily mock WebGL unavailability
     // This is a code-level verification
     
-    const hasFallback = await page.evaluate(() => {
+    await page.evaluate(() => {
       // Check if fallback message exists in the HTML
       const fallbackEl = document.querySelector('h1')
       return fallbackEl?.textContent?.includes('WebGL') ?? false

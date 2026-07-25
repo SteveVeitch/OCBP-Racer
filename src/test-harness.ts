@@ -636,11 +636,11 @@ export async function runTestHarness(): Promise<void> {
       assert(t.checkpointCount >= 6, `${t.id} has <6 checkpoints`)
     })
   })
-  test('Typhoon Pass has elevation in control points', () => {
-    const tp = TRACKS.find(t => t.id === 'typhoon-pass')
-    assert(tp !== undefined, 'Typhoon Pass not found')
+  test('Nürburgring has elevation in control points', () => {
+    const tp = TRACKS.find(t => t.id === 'nurburgring')
+    assert(tp !== undefined, 'Nürburgring not found')
     const hasElevation = tp!.controlPoints.some(p => p.y > 0.5)
-    assert(hasElevation, 'Typhoon Pass has no elevation changes')
+    assert(hasElevation, 'Nürburgring has no elevation changes')
   })
   test('Track difficulties range from Easy to Expert', () => {
     const diffs = TRACKS.map(t => t.difficulty)
@@ -825,7 +825,7 @@ export async function runTestHarness(): Promise<void> {
       totalTime: 90, bestLapTime: 28, wallHits: 0, topSpeed: 230, date: '2026-01-01'
     })
     addLeaderboardEntry({
-      carId: 'weissach-gt3', trackId: 'sunset-boulevard',
+      carId: 'weissach-gt3', trackId: 'spa-francorchamps',
       totalTime: 100, bestLapTime: 30, wallHits: 2, topSpeed: 220, date: '2026-01-01'
     })
     const overall = getOverallLeaderboard()

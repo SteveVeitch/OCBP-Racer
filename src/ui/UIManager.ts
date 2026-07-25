@@ -1450,7 +1450,7 @@ export class UIManager {
     buttons.style.cssText = 'display:flex;gap:16px;margin-top:16px;'
 
     const backBtn = this.createButton('Back')
-    backBtn.onclick = () => this.state.transition('CAR_PREVIEW')
+    backBtn.onclick = () => this.state.transition('CAR_SELECT')
 
     const startBtn = this.createButton('Start Race', 'primary')
     startBtn.onclick = () => {

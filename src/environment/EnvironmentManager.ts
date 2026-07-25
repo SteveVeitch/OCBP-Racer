@@ -312,7 +312,7 @@ export class EnvironmentManager {
     if (preset.hdrPath && this.hdrCache.has(preset.hdrPath)) {
       const envMap = this.hdrCache.get(preset.hdrPath)!
       this.scene.background = envMap
-      this.scene.backgroundIntensity = 0.03
+      this.scene.backgroundIntensity = 0.1
       this.scene.environment = envMap
       this.scene.environmentIntensity = envIntensity
     } else {

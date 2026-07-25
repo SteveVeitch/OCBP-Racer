@@ -16,6 +16,19 @@ interface RaceInput {
   lapTimes: number[]
 }
 
+export const DNF_SENTINEL = Infinity
+
+export interface RacerEntry {
+  time: number
+  id: string
+}
+
+export interface ResolvedEntry {
+  id: string
+  position: number
+  points: number
+}
+
 export class ScoreCalculator {
   private pointsMap: Record<number, number> = {
     1: 10,
@@ -25,7 +38,7 @@ export class ScoreCalculator {
   }
 
   getPoints(position: number): number {
-    return this.pointsMap[position] || 0
+    return this.pointsMap[position] ?? 0
   }
 
   calculateResults(input: RaceInput): RaceResult {
@@ -37,6 +50,26 @@ export class ScoreCalculator {
       wallHits: input.wallHits,
       topSpeed: input.topSpeed,
     }
+  }
+
+  resolvePositions(racers: RacerEntry[]): ResolvedEntry[] {
+    if (racers.length === 0) return []
+    const filtered = racers.map(r => ({ ...r, time: Number.isNaN(r.time) ? DNF_SENTINEL : r.time }))
+    const sorted = filtered.sort((a, b) => a.time - b.time)
+    const results: ResolvedEntry[] = []
+    let currentPos = 1
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i].time !== sorted[i - 1].time) {
+        currentPos = i + 1
+      }
+      const isDNF = sorted[i].time === DNF_SENTINEL
+      results.push({
+        id: sorted[i].id,
+        position: isDNF ? sorted.length : currentPos,
+        points: isDNF ? 0 : this.getPoints(currentPos),
+      })
+    }
+    return results
   }
 
   formatTime(seconds: number): string {

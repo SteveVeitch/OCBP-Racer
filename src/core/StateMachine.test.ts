@@ -74,9 +74,9 @@ describe('StateMachine', () => {
     it('fires multiple listeners', () => {
       const cb1 = vi.fn()
       const cb2 = vi.fn()
-      sm.on('RACING', cb1)
-      sm.on('RACING', cb2)
-      sm.transition('RACING')
+      sm.on('CAR_SELECT', cb1)
+      sm.on('CAR_SELECT', cb2)
+      sm.transition('CAR_SELECT')
       expect(cb1).toHaveBeenCalledOnce()
       expect(cb2).toHaveBeenCalledOnce()
     })
@@ -122,6 +122,179 @@ describe('StateMachine', () => {
     it('sets and gets track', () => {
       sm.setSelectedTrack('sunset-boulevard')
       expect(sm.getSelectedTrack()).toBe('sunset-boulevard')
+    })
+  })
+
+  describe('valid transition map (10-1-UNIT-01)', () => {
+    it('allows MENU → CAR_SELECT', () => {
+      expect(sm.transition('CAR_SELECT')).toBe(true)
+      expect(sm.getCurrent()).toBe('CAR_SELECT')
+    })
+
+    it('allows MENU → SETTINGS', () => {
+      expect(sm.transition('SETTINGS')).toBe(true)
+      expect(sm.getCurrent()).toBe('SETTINGS')
+    })
+
+    it('allows MENU → LEADERBOARD', () => {
+      expect(sm.transition('LEADERBOARD')).toBe(true)
+      expect(sm.getCurrent()).toBe('LEADERBOARD')
+    })
+
+    it('allows CAR_SELECT → CAR_PREVIEW', () => {
+      sm.transition('CAR_SELECT')
+      expect(sm.transition('CAR_PREVIEW')).toBe(true)
+      expect(sm.getCurrent()).toBe('CAR_PREVIEW')
+    })
+
+    it('allows CAR_SELECT → TRACK_SELECT', () => {
+      sm.transition('CAR_SELECT')
+      expect(sm.transition('TRACK_SELECT')).toBe(true)
+      expect(sm.getCurrent()).toBe('TRACK_SELECT')
+    })
+
+    it('allows CAR_SELECT → MENU (back)', () => {
+      sm.transition('CAR_SELECT')
+      expect(sm.transition('MENU')).toBe(true)
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('allows CAR_PREVIEW → CAR_SELECT (back)', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('CAR_PREVIEW')
+      expect(sm.transition('CAR_SELECT')).toBe(true)
+    })
+
+    it('allows CAR_PREVIEW → TRACK_SELECT', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('CAR_PREVIEW')
+      expect(sm.transition('TRACK_SELECT')).toBe(true)
+      expect(sm.getCurrent()).toBe('TRACK_SELECT')
+    })
+
+    it('allows full race flow: MENU → CAR_SELECT → TRACK_SELECT → COUNTDOWN → RACING → RESULTS → MENU', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('TRACK_SELECT')
+      sm.transition('COUNTDOWN')
+      sm.transition('RACING')
+      sm.transition('RESULTS')
+      sm.transition('MENU')
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('allows RACING → PAUSED → RACING', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('TRACK_SELECT')
+      sm.transition('COUNTDOWN')
+      sm.transition('RACING')
+      expect(sm.transition('PAUSED')).toBe(true)
+      expect(sm.transition('RACING')).toBe(true)
+      expect(sm.getCurrent()).toBe('RACING')
+    })
+
+    it('allows PAUSED → SETTINGS', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('TRACK_SELECT')
+      sm.transition('COUNTDOWN')
+      sm.transition('RACING')
+      sm.transition('PAUSED')
+      expect(sm.transition('SETTINGS')).toBe(true)
+      expect(sm.getCurrent()).toBe('SETTINGS')
+    })
+
+    it('allows RESULTS → CAR_SELECT', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('TRACK_SELECT')
+      sm.transition('COUNTDOWN')
+      sm.transition('RACING')
+      sm.transition('RESULTS')
+      expect(sm.transition('CAR_SELECT')).toBe(true)
+      expect(sm.getCurrent()).toBe('CAR_SELECT')
+    })
+  })
+
+  describe('invalid transition rejection (10-1-UNIT-01)', () => {
+    it('rejects MENU → RACING', () => {
+      expect(sm.transition('RACING')).toBe(false)
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('rejects MENU → COUNTDOWN', () => {
+      expect(sm.transition('COUNTDOWN')).toBe(false)
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('rejects MENU → RESULTS', () => {
+      expect(sm.transition('RESULTS')).toBe(false)
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('rejects MENU → CAR_PREVIEW', () => {
+      expect(sm.transition('CAR_PREVIEW')).toBe(false)
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('rejects MENU → PAUSED', () => {
+      expect(sm.transition('PAUSED')).toBe(false)
+      expect(sm.getCurrent()).toBe('MENU')
+    })
+
+    it('rejects RACING → CAR_SELECT', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('TRACK_SELECT')
+      sm.transition('COUNTDOWN')
+      sm.transition('RACING')
+      expect(sm.transition('CAR_SELECT')).toBe(false)
+      expect(sm.getCurrent()).toBe('RACING')
+    })
+
+    it('rejects RESULTS → RACING', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('TRACK_SELECT')
+      sm.transition('COUNTDOWN')
+      sm.transition('RACING')
+      sm.transition('RESULTS')
+      expect(sm.transition('RACING')).toBe(false)
+      expect(sm.getCurrent()).toBe('RESULTS')
+    })
+
+    it('returns false for rejected transitions', () => {
+      expect(sm.transition('RACING')).toBe(false)
+    })
+
+    it('does not update previous state on rejection', () => {
+      sm.transition('CAR_SELECT')
+      sm.transition('RACING') // invalid
+      expect(sm.getPrevious()).toBe('MENU')
+    })
+
+    it('does not fire listener on rejected transition', () => {
+      const cb = vi.fn()
+      sm.on('RACING', cb)
+      sm.transition('RACING')
+      expect(cb).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('state tracking (10-1-UNIT-01)', () => {
+    it('tracks state through full race cycle', () => {
+      const states: string[] = []
+      states.push(sm.getCurrent())
+
+      sm.transition('CAR_SELECT')
+      states.push(sm.getCurrent())
+      sm.transition('TRACK_SELECT')
+      states.push(sm.getCurrent())
+      sm.transition('COUNTDOWN')
+      states.push(sm.getCurrent())
+      sm.transition('RACING')
+      states.push(sm.getCurrent())
+      sm.transition('RESULTS')
+      states.push(sm.getCurrent())
+      sm.transition('MENU')
+      states.push(sm.getCurrent())
+
+      expect(states).toEqual(['MENU', 'CAR_SELECT', 'TRACK_SELECT', 'COUNTDOWN', 'RACING', 'RESULTS', 'MENU'])
     })
   })
 

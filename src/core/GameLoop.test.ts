@@ -53,6 +53,15 @@ describe('GameLoop', () => {
       // Should step 1-2 times, not capped
       expect(physicsSpy).toHaveBeenCalledTimes(1)
     })
+
+    it('caps extreme frame time (1s+) at 0.1s', () => {
+      const physicsSpy = vi.spyOn(gameLoop, 'stepPhysics')
+
+      gameLoop.update(1.5) // 1.5s frame (extreme lag)
+
+      // Should still cap at 0.1s = 12 physics steps max
+      expect(physicsSpy).toHaveBeenCalledTimes(12)
+    })
   })
 
   describe('render step', () => {

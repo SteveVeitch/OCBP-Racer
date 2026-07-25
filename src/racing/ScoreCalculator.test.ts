@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { ScoreCalculator } from './ScoreCalculator'
+import { ScoreCalculator, DNF_SENTINEL } from './ScoreCalculator'
 
 describe('ScoreCalculator (1.7-UNIT-001)', () => {
   let calculator: ScoreCalculator
@@ -100,6 +100,164 @@ describe('ScoreCalculator (1.7-UNIT-001)', () => {
       expect(calculator.getOrdinal(11)).toBe('11th')
       expect(calculator.getOrdinal(12)).toBe('12th')
       expect(calculator.getOrdinal(13)).toBe('13th')
+    })
+  })
+
+  describe('resolvePositions - tie handling', () => {
+    it('resolves positions with unique times', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: 67.0, id: 'car-b' },
+        { time: 70.0, id: 'car-c' },
+        { time: 72.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      expect(result[0]).toEqual({ id: 'car-a', position: 1, points: 10 })
+      expect(result[1]).toEqual({ id: 'car-b', position: 2, points: 7 })
+      expect(result[2]).toEqual({ id: 'car-c', position: 3, points: 5 })
+      expect(result[3]).toEqual({ id: 'car-d', position: 4, points: 2 })
+    })
+
+    it('gives same position to tied racers', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: 65.0, id: 'car-b' },
+        { time: 70.0, id: 'car-c' },
+        { time: 72.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      expect(result[0].position).toBe(1)
+      expect(result[1].position).toBe(1)
+      expect(result[2].position).toBe(3)
+      expect(result[3].position).toBe(4)
+    })
+
+    it('gives tied racers the same points', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: 65.0, id: 'car-b' },
+        { time: 70.0, id: 'car-c' },
+        { time: 72.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      expect(result[0].points).toBe(10)
+      expect(result[1].points).toBe(10)
+    })
+
+    it('assigns position after tie correctly', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: 65.0, id: 'car-b' },
+        { time: 70.0, id: 'car-c' },
+        { time: 72.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      expect(result[2].position).toBe(3)
+      expect(result[2].points).toBe(5)
+    })
+
+    it('handles all racers tied', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: 65.0, id: 'car-b' },
+        { time: 65.0, id: 'car-c' },
+        { time: 65.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      result.forEach(r => {
+        expect(r.position).toBe(1)
+        expect(r.points).toBe(10)
+      })
+    })
+  })
+
+  describe('resolvePositions - boundary cases', () => {
+    it('returns empty array for empty input', () => {
+      const result = calculator.resolvePositions([])
+      expect(result).toEqual([])
+    })
+
+    it('treats NaN time as DNF', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: NaN, id: 'car-b' },
+      ]
+      const result = calculator.resolvePositions(racers)
+      const nanResult = result.find(r => r.id === 'car-b')
+
+      expect(nanResult).toBeDefined()
+      expect(nanResult!.points).toBe(0)
+    })
+
+    it('handles single racer', () => {
+      const result = calculator.resolvePositions([{ time: 65.0, id: 'car-a' }])
+      expect(result).toEqual([{ id: 'car-a', position: 1, points: 10 }])
+    })
+  })
+
+  describe('resolvePositions - DNF handling', () => {
+    it('DNF_SENTINEL equals Infinity', () => {
+      expect(DNF_SENTINEL).toBe(Infinity)
+    })
+
+    it('assigns 0 points to DNF entries', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: DNF_SENTINEL, id: 'car-b' },
+        { time: 70.0, id: 'car-c' },
+        { time: 72.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+      const dnfResult = result.find(r => r.id === 'car-b')
+
+      expect(dnfResult).toBeDefined()
+      expect(dnfResult!.points).toBe(0)
+    })
+
+    it('places DNF entries at the back', () => {
+      const racers = [
+        { time: Infinity, id: 'car-a' },
+        { time: 65.0, id: 'car-b' },
+        { time: 70.0, id: 'car-c' },
+        { time: 72.0, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      expect(result[0].id).toBe('car-b')
+      expect(result[0].position).toBe(1)
+      expect(result[3].id).toBe('car-a')
+    })
+
+    it('handles all DNF', () => {
+      const racers = [
+        { time: Infinity, id: 'car-a' },
+        { time: Infinity, id: 'car-b' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      result.forEach(r => {
+        expect(r.points).toBe(0)
+      })
+    })
+
+    it('handles mixed DNF and ties', () => {
+      const racers = [
+        { time: 65.0, id: 'car-a' },
+        { time: 65.0, id: 'car-b' },
+        { time: Infinity, id: 'car-c' },
+        { time: Infinity, id: 'car-d' },
+      ]
+      const result = calculator.resolvePositions(racers)
+
+      expect(result[0].points).toBe(10)
+      expect(result[1].points).toBe(10)
+      expect(result[2].points).toBe(0)
+      expect(result[3].points).toBe(0)
     })
   })
 

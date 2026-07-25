@@ -72,6 +72,20 @@ function saveSettings(settings: GameSettings): void {
   } catch { /* ignore */ }
 }
 
+const VALID_TRANSITIONS: Record<GameState, GameState[]> = {
+  MENU: ['CAR_SELECT', 'SETTINGS', 'LEADERBOARD'],
+  CAR_SELECT: ['CAR_PREVIEW', 'TRACK_SELECT', 'MENU'],
+  CAR_PREVIEW: ['CAR_SELECT', 'TRACK_SELECT'],
+  TRACK_SELECT: ['COUNTDOWN', 'CAR_SELECT', 'SETTINGS'],
+  COUNTDOWN: ['RACING', 'PAUSED', 'MENU'],
+  RACING: ['PAUSED', 'RESULTS', 'MENU'],
+  PAUSED: ['RACING', 'COUNTDOWN', 'MENU', 'SETTINGS'],
+  RESULTS: ['MENU', 'CAR_SELECT'],
+  SETTINGS: ['MENU', 'TRACK_SELECT', 'PAUSED'],
+  DEMO: ['MENU'],
+  LEADERBOARD: ['MENU'],
+}
+
 export class StateMachine {
   private current: GameState = 'MENU'
   private previous: GameState = 'MENU'
@@ -89,11 +103,14 @@ export class StateMachine {
     return this.previous
   }
 
-  transition(next: GameState): void {
-    if (this.current === next) return
+  transition(next: GameState): boolean {
+    if (this.current === next) return false
+    const allowed = VALID_TRANSITIONS[this.current]
+    if (!allowed || !allowed.includes(next)) return false
     this.previous = this.current
     this.current = next
     this.notify(next)
+    return true
   }
 
   on(state: GameState, callback: () => void): void {

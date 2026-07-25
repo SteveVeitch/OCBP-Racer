@@ -2,7 +2,8 @@
 id: 10-1-p0-critical-tests
 epic: 10
 title: P0 Critical Unit Tests
-status: ready-for-dev
+status: done
+baseline_revision: 6aa66bd34fcd8e85561a6988fd1de0ce79423bbc
 frs:
   - FR1
   - FR4
@@ -78,3 +79,16 @@ So that **core game correctness is validated on every commit and high-priority r
 - localStorage mock: IIFE pattern with `vi.stubGlobal('localStorage', localStorageMock)`
 - beforeEach: always `vi.clearAllMocks()` + fresh instance
 - E2E startup: `goto('/')` → 2s wait → `waitForSelector('canvas')` → `keyboard.press('Space')` → 4s countdown wait
+
+## Review Triage Log
+
+### 2026-07-25 — Review pass
+- patch: 3 (high 1, medium 1, low 1)
+- defer: 2 (medium 2)
+- reject: 5 (low 5)
+- intent_gap: 0
+- bad_spec: 0
+- addressed_findings:
+  - `[high]` `[patch]` getPoints() used `||` instead of `??` for undefined — fixed to `?? 0` for explicit null/undefined handling
+  - `[medium]` `[patch]` NaN time bypasses DNF check in resolvePositions() — added NaN-to-DNF coalescing before sort
+  - `[low]` `[patch]` No boundary tests for empty array, NaN, single racer — added 3 edge case tests

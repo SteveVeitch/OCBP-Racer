@@ -271,7 +271,7 @@ export class Game {
   private setupScene(): void {
     this.scene = new THREE.Scene()
     this.scene.background = new THREE.Color(0x0d1520)
-    this.scene.fog = new THREE.FogExp2(0x0d1520, 0.006)
+    this.scene.fog = new THREE.FogExp2(0x0d1520, 0.002)
     this.clock = new THREE.Clock()
   }
 
@@ -1301,7 +1301,7 @@ export class Game {
     this.input?.setSteerSensitivity(settings.steerSensitivity)
     this.applyGraphicsQuality()
     if (this.scene) {
-      this.scene.fog = settings.fogEnabled ? new THREE.FogExp2(0x0d1520, 0.006) : null
+      this.scene.fog = settings.fogEnabled ? new THREE.FogExp2(0x0d1520, 0.002) : null
     }
   }
 

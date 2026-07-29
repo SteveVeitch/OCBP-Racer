@@ -48,6 +48,16 @@ So that I recognize the layouts from real motorsport.
 - [x] **Nürburgring**: Control points approximate a challenging section with high-speed corners, elevation changes
 - [x] **Monaco**: Control points approximate tight street layout, hairpin, tunnel, swimming pool section
 - [x] **Indianapolis**: Control points approximate road course section with oval Turn 1-2
+- [x] **Track scaling**: Control points scaled by 5-6x for realistic lap times
+  - Spa: 6x → 1.75 km, ~45-49s lap
+  - Suzuka: 5x → 1.77 km, ~50-56s lap
+  - Nürburgring: 5x → 1.72 km, ~52-58s lap
+  - Monaco: 6x → 1.23 km, ~52-59s lap
+  - Indianapolis: 5x → 2.06 km, ~56-63s lap
+- [x] **Midnight Circuit**: Left unchanged as test track (0.26 km, ~5s lap)
+- [x] **Ground plane**: Scaled from 400×400 to 3000×3000 to fit larger tracks
+- [x] **Fog density**: Reduced from 0.006 to 0.002 for appropriate visibility on 2km tracks
+- [x] **Texture tiling**: Adjusted to maintain texel density on larger ground plane
 
 ### Story 11.3: Terrain & Environment Updates
 As a player,
@@ -81,6 +91,14 @@ So that the challenge progression feels fair.
 - Maintain track width (12m standard)
 - Ensure checkpoints are evenly spaced along the spline
 
+### Track Scaling
+- All real-world track control points scaled by 5-6x to achieve 1.0-2.1km lengths
+- Target lap times: 40-65s per lap (3-lap race = 2-3 minutes)
+- Midnight Circuit left at original scale as test/quick-play track
+- Ground plane enlarged to 3000×3000 to accommodate larger track footprints
+- Fog density reduced proportionally (0.006 → 0.002) for visible horizon at 2km scale
+- Texture repeat adjusted to maintain consistent texel density
+
 ### Terrain Type Mapping
 - `coastal` → Forest/wooded areas (Spa)
 - `mountain` → Technical circuits (Suzuka, Nürburgring)
@@ -97,8 +115,9 @@ So that the challenge progression feels fair.
 - Difficulty balancing may need playtesting
 
 ## Definition of Done
-- [ ] All 5 new tracks functional
-- [ ] Each track matches real-world layout approximation
+- [x] All 5 new tracks functional
+- [x] Each track matches real-world layout approximation
+- [x] Tracks scaled to 1.0-2.1 km for realistic lap times (40-65s per lap)
 - [ ] Appropriate terrain decorations
 - [ ] Difficulty levels feel accurate
 - [ ] AI can race on all tracks

@@ -89,7 +89,7 @@ function createGroundTexture(terrain: TerrainType): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas)
   tex.wrapS = THREE.RepeatWrapping
   tex.wrapT = THREE.RepeatWrapping
-  tex.repeat.set(20, 20)
+  tex.repeat.set(150, 150)
   return tex
 }
 
@@ -230,7 +230,7 @@ export class EnvironmentManager {
     this.directionalLight.shadow.camera.bottom = -100
     this.scene.add(this.ambientLight)
     this.scene.add(this.directionalLight)
-    this.scene.fog = new THREE.FogExp2(0x0a0a15, 0.006)
+    this.scene.fog = new THREE.FogExp2(0x0a0a15, 0.002)
     this.scene.background = new THREE.Color(0x050510)
   }
 
@@ -286,7 +286,7 @@ export class EnvironmentManager {
         ])
         for (const t of [map, normalMap, roughnessMap]) {
           t.wrapS = t.wrapT = THREE.RepeatWrapping
-          t.repeat.set(40, 40)
+          t.repeat.set(300, 300)
         }
         this.pbrGroundCache.set(terrain, { map, normalMap, roughnessMap })
       } catch (err) {
@@ -340,8 +340,8 @@ export class EnvironmentManager {
     } else if (this.scene.fog instanceof THREE.FogExp2) {
       this.scene.fog.color.copy(this.fogColor)
       this.scene.fog.density = this.weatherFogAdd > 0
-        ? 0.006 * (1 + this.weatherFogAdd * 0.5)
-        : 0.006
+        ? 0.002 * (1 + this.weatherFogAdd * 0.5)
+        : 0.002
     }
   }
 
@@ -354,7 +354,7 @@ export class EnvironmentManager {
       if (oldMat.map) oldMat.map.dispose()
       oldMat.dispose()
     } else {
-      this.groundGeometry = new THREE.PlaneGeometry(400, 400)
+      this.groundGeometry = new THREE.PlaneGeometry(3000, 3000)
     }
 
     this.currentTerrain = terrain

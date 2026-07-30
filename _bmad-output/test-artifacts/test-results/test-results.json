@@ -1,0 +1,780 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\steve\\Documents\\OCBP Racer\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--project=chromium",
+      "--list"
+    ],
+    "configFile": "C:\\Users\\steve\\Documents\\OCBP Racer\\playwright.config.ts",
+    "rootDir": "C:/Users/steve/Documents/OCBP Racer/src/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/steve/Documents/OCBP Racer/_bmad-output/test-artifacts/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "C:/Users/steve/Documents/OCBP Racer/src/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/steve/Documents/OCBP Racer/_bmad-output/test-artifacts/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "firefox",
+        "name": "firefox",
+        "testDir": "C:/Users/steve/Documents/OCBP Racer/src/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      },
+      {
+        "outputDir": "C:/Users/steve/Documents/OCBP Racer/_bmad-output/test-artifacts/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "webkit",
+        "name": "webkit",
+        "testDir": "C:/Users/steve/Documents/OCBP Racer/src/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "_bmad-output/test-artifacts/test-results/test-results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.61.1",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run dev",
+      "port": 3000,
+      "reuseExistingServer": true,
+      "timeout": 30000
+    }
+  },
+  "suites": [
+    {
+      "title": "camera-switch.spec.ts",
+      "file": "camera-switch.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Camera Switch (10-3-E2E-11)",
+          "file": "camera-switch.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "camera switch button triggers visual change",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "76fa9876bb4067572071-d723426551ddb238c859",
+              "file": "camera-switch.spec.ts",
+              "line": 4,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Camera Switch (10-3-E2E-12)",
+          "file": "camera-switch.spec.ts",
+          "line": 24,
+          "column": 6,
+          "specs": [
+            {
+              "title": "camera cycles through all 5 views without crashing",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "76fa9876bb4067572071-0b07ddfbf87eab85a884",
+              "file": "camera-switch.spec.ts",
+              "line": 25,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "full-race-flow.spec.ts",
+      "file": "full-race-flow.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Full Race Flow (1.1-E2E-001)",
+          "file": "full-race-flow.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "complete race from menu to results",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ad2b760424c6bf1e1115-1f9b4527c6b2b10e4d20",
+              "file": "full-race-flow.spec.ts",
+              "line": 10,
+              "column": 3
+            },
+            {
+              "title": "results screen displays race data",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ad2b760424c6bf1e1115-704ddb7bf06d2b977e64",
+              "file": "full-race-flow.spec.ts",
+              "line": 33,
+              "column": 3
+            },
+            {
+              "title": "pause during race and resume",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ad2b760424c6bf1e1115-dd07cc5d6f8b0194769d",
+              "file": "full-race-flow.spec.ts",
+              "line": 79,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "leaderboard.spec.ts",
+      "file": "leaderboard.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Leaderboard (10-3-E2E-09)",
+          "file": "leaderboard.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "leaderboard screen shows tabs and empty state",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5498c40e8c4b7c4c40a8-0e0c4194a138e6a6d99f",
+              "file": "leaderboard.spec.ts",
+              "line": 4,
+              "column": 3
+            },
+            {
+              "title": "leaderboard tabs are clickable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5498c40e8c4b7c4c40a8-16be8b91c16c8a3a3d95",
+              "file": "leaderboard.spec.ts",
+              "line": 28,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Leaderboard (10-3-E2E-10)",
+          "file": "leaderboard.spec.ts",
+          "line": 65,
+          "column": 6,
+          "specs": [
+            {
+              "title": "leaderboard persists data in localStorage",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "5498c40e8c4b7c4c40a8-fcc03c6572e570f26a71",
+              "file": "leaderboard.spec.ts",
+              "line": 66,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "nfr-performance.spec.ts",
+      "file": "nfr-performance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "NFR Performance Benchmarks",
+          "file": "nfr-performance.spec.ts",
+          "line": 7,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NFR1: 60 FPS during gameplay - benchmark report",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4ca108a74ff1b0dd62b8-20c0110e3ee2df5f544f",
+              "file": "nfr-performance.spec.ts",
+              "line": 13,
+              "column": 3
+            },
+            {
+              "title": "NFR2: Load time under 5 seconds - measured on fresh load",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4ca108a74ff1b0dd62b8-a42dff8328274211b3c3",
+              "file": "nfr-performance.spec.ts",
+              "line": 69,
+              "column": 3
+            },
+            {
+              "title": "NFR4: Draw calls under 200 - via renderer stats",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4ca108a74ff1b0dd62b8-b5322a4e631dbb5b813f",
+              "file": "nfr-performance.spec.ts",
+              "line": 92,
+              "column": 3
+            },
+            {
+              "title": "NFR7: Memory usage under threshold",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "4ca108a74ff1b0dd62b8-6ada2a8bd8c897f95566",
+              "file": "nfr-performance.spec.ts",
+              "line": 144,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "nfr-reliability.spec.ts",
+      "file": "nfr-reliability.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "NFR Reliability Tests",
+          "file": "nfr-reliability.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "NFR7: WebGL2 fallback message when WebGL unavailable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "aaef546c551dff703043-55f0633b9b6576d2bc81",
+              "file": "nfr-reliability.spec.ts",
+              "line": 9,
+              "column": 3
+            },
+            {
+              "title": "NFR8: Game continues after gamepad disconnect",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "aaef546c551dff703043-c1d16357fef9f584f002",
+              "file": "nfr-reliability.spec.ts",
+              "line": 25,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "pause-resume.spec.ts",
+      "file": "pause-resume.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Pause Resume (10-3-E2E-04)",
+          "file": "pause-resume.spec.ts",
+          "line": 8,
+          "column": 6,
+          "specs": [
+            {
+              "title": "pause during countdown freezes, resume restores",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "7347a442ccc797cbc0db-1c64b85c2fe6bdef87db",
+              "file": "pause-resume.spec.ts",
+              "line": 9,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Pause Resume (10-3-E2E-05)",
+          "file": "pause-resume.spec.ts",
+          "line": 41,
+          "column": 6,
+          "specs": [
+            {
+              "title": "pause during race freezes car position, resume continues",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "7347a442ccc797cbc0db-525e6a39f6104eaa889e",
+              "file": "pause-resume.spec.ts",
+              "line": 42,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Pause Resume (10-3-E2E-06)",
+          "file": "pause-resume.spec.ts",
+          "line": 67,
+          "column": 6,
+          "specs": [
+            {
+              "title": "browser tab hidden triggers auto-pause",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "7347a442ccc797cbc0db-c188b228bbbc25be7f12",
+              "file": "pause-resume.spec.ts",
+              "line": 68,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Pause Resume (10-3-E2E-07)",
+          "file": "pause-resume.spec.ts",
+          "line": 93,
+          "column": 6,
+          "specs": [
+            {
+              "title": "pause menu has Resume, Settings, Restart, Quit",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "7347a442ccc797cbc0db-fba92e3fa0f1207d51a9",
+              "file": "pause-resume.spec.ts",
+              "line": 94,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "race-results.spec.ts",
+      "file": "race-results.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Race Results (10-3-E2E-01)",
+          "file": "race-results.spec.ts",
+          "line": 10,
+          "column": 6,
+          "specs": [
+            {
+              "title": "results screen shows position, points, time, wall hits, top speed",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f8363076e29b0bc9384e-45898a4b20afed5cc81d",
+              "file": "race-results.spec.ts",
+              "line": 11,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Race Results (10-3-E2E-02)",
+          "file": "race-results.spec.ts",
+          "line": 56,
+          "column": 6,
+          "specs": [
+            {
+              "title": "race again restarts the same race",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f8363076e29b0bc9384e-a4be0cb2a2efc97ab6b5",
+              "file": "race-results.spec.ts",
+              "line": 57,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Race Results (10-3-E2E-03)",
+          "file": "race-results.spec.ts",
+          "line": 78,
+          "column": 6,
+          "specs": [
+            {
+              "title": "main menu returns to menu screen",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "f8363076e29b0bc9384e-c30b91620b4d02dbb987",
+              "file": "race-results.spec.ts",
+              "line": 79,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "settings-persistence.spec.ts",
+      "file": "settings-persistence.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Settings Persistence (10-3-E2E-08)",
+          "file": "settings-persistence.spec.ts",
+          "line": 3,
+          "column": 6,
+          "specs": [
+            {
+              "title": "speed unit setting persists across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "8f7cf43bd9f845de86f8-006a879a17b7ee37a036",
+              "file": "settings-persistence.spec.ts",
+              "line": 4,
+              "column": 3
+            },
+            {
+              "title": "graphics quality setting persists across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "8f7cf43bd9f845de86f8-1bdeee26408ae095e9da",
+              "file": "settings-persistence.spec.ts",
+              "line": 55,
+              "column": 3
+            },
+            {
+              "title": "fog toggle persists across reload",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [],
+                  "status": "skipped"
+                }
+              ],
+              "id": "8f7cf43bd9f845de86f8-f812fa149c8b793e63d7",
+              "file": "settings-persistence.spec.ts",
+              "line": 100,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-07-25T01:00:58.159Z",
+    "duration": 162.44399999999996,
+    "expected": 0,
+    "skipped": 24,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

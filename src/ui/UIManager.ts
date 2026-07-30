@@ -1162,7 +1162,7 @@ export class UIManager {
       const stats = [
         { label: 'Power', value: (car.config.engineForce / 950) * 0.85 },
         { label: 'Grip', value: (car.config.peakGrip / 2.4) * 0.85 },
-        { label: 'Speed', value: (car.config.maxSpeed / 265) * 0.85 },
+        { label: 'Speed', value: (car.config.maxSpeed / 285) * 0.85 },
         { label: 'Drift', value: (car.config.slipAngleLimit / 35) * 0.85 }
       ]
 
@@ -1212,7 +1212,7 @@ export class UIManager {
     const stats = [
       { label: 'Power', value: (car.config.engineForce / 950) * 0.85 },
       { label: 'Grip', value: (car.config.peakGrip / 2.4) * 0.85 },
-      { label: 'Speed', value: (car.config.maxSpeed / 265) * 0.85 },
+      { label: 'Speed', value: (car.config.maxSpeed / 285) * 0.85 },
       { label: 'Drift', value: (car.config.slipAngleLimit / 35) * 0.85 }
     ]
 
@@ -1450,7 +1450,7 @@ export class UIManager {
     buttons.style.cssText = 'display:flex;gap:16px;margin-top:16px;'
 
     const backBtn = this.createButton('Back')
-    backBtn.onclick = () => this.state.transition('CAR_SELECT')
+    backBtn.onclick = () => this.state.transition('CAR_PREVIEW')
 
     const startBtn = this.createButton('Start Race', 'primary')
     startBtn.onclick = () => {
@@ -1961,6 +1961,26 @@ export class UIManager {
 
     this.container.appendChild(hud)
     this.hudGauges.create(hud)
+
+    const gear = document.createElement('div')
+    gear.id = 'hud-gear'
+    gear.textContent = 'N'
+    gear.style.cssText = `
+      position: absolute;
+      bottom: 30px;
+      left: 344px;
+      width: 60px;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: bold 64px Rajdhani, system-ui, sans-serif;
+      color: #00ff88;
+      text-shadow: 0 0 12px rgba(0, 255, 136, 0.5);
+      pointer-events: none;
+      z-index: 51;
+    `
+    hud.appendChild(gear)
   }
 
   updateHUD(data: {
@@ -1976,8 +1996,11 @@ export class UIManager {
     redline: number
     maxSpeed: number
     hasTurbo: boolean
+    gear: number
+    gearCount: number
   }): void {
     const lapEl = document.getElementById('hud-lap')
+    const gearEl = document.getElementById('hud-gear')
     const timeEl = document.getElementById('hud-time')
     const bestEl = document.getElementById('hud-best')
     const posEl = document.getElementById('hud-position')
@@ -1985,6 +2008,15 @@ export class UIManager {
     const wrongWay = document.getElementById('hud-wrong-way')
 
     if (lapEl) lapEl.textContent = `${Math.min(data.lap + 1, data.totalLaps)}/${data.totalLaps}`
+    if (gearEl) {
+      const gaugeWidth = data.hasTurbo ? 496 : 328
+      gearEl.style.left = `${30 + gaugeWidth + 16}px`
+      if (data.gear < 0) {
+        gearEl.textContent = 'R'
+      } else {
+        gearEl.textContent = data.gearCount > 1 ? `${data.gear + 1}` : '—'
+      }
+    }
     if (timeEl) timeEl.textContent = this.formatTime(data.time)
     if (bestEl) bestEl.textContent = data.bestTime > 0 ? this.formatTime(data.bestTime) : '--:--.--'
     if (posEl) posEl.textContent = data.position.toString()

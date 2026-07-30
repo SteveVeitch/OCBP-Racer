@@ -280,7 +280,7 @@ export class CarFactory {
     const body = this.createRigidBody(definition.config)
     const mesh = this.createCarMesh(definition)
     scene.add(mesh)
-    return new CarController(body, mesh, definition.config)
+    return new CarController(body, mesh, { ...definition.config, gearbox: definition.gearbox })
   }
 
   createPreviewMesh(carId: string): THREE.Group {
@@ -359,7 +359,7 @@ export class CarFactory {
     const desc = RAPIER.RigidBodyDesc.dynamic()
     desc.setTranslation(0, 0.5, 0)
     desc.setAdditionalMass(config.mass)
-    desc.setLinearDamping(1.0)
+    desc.setLinearDamping(0.03)
     desc.setAngularDamping(2.0)
 
     const body = this.world.createRigidBody(desc)

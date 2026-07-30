@@ -14,7 +14,7 @@ export class Track {
   private spline!: SplinePath
   private builder!: TrackBuilder
   private checkpoints: Checkpoint[] = []
-  private lapCount = 3
+  private get lapCount(): number { return this.definition.lapCount ?? 3 }
   private currentLap = 0
   private lastCheckpoint = -1
   private definition: TrackDefinition

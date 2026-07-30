@@ -323,7 +323,7 @@ export class TrackBuilder {
     divisions: number
   ): void {
     const halfWidth = this.config.roadWidth / 2 + this.config.barrierOffset
-    const step = Math.max(1, Math.floor(divisions / 40))
+    const barrierDivisions = divisions * 4
 
     for (const side of [-1, 1]) {
       const bodyDesc = RAPIER.RigidBodyDesc.fixed()
@@ -332,8 +332,8 @@ export class TrackBuilder {
 
       let prevPoint: THREE.Vector3 | null = null
 
-      for (let i = 0; i <= divisions; i += step) {
-        const t = Math.min(i / divisions, 1)
+      for (let i = 0; i <= barrierDivisions; i++) {
+        const t = Math.min(i / barrierDivisions, 1)
         const point = spline.getPoint(t)
         const right = spline.getRightVector(t)
 

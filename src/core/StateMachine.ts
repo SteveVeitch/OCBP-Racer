@@ -52,7 +52,7 @@ const DEFAULT_SETTINGS: GameSettings = {
   cameraDefault: 'chase',
   fogEnabled: true,
   aiDifficulty: 'normal',
-  releaseChannel: 'green'
+  releaseChannel: 'blue'
 }
 
 function loadSettings(): GameSettings {
@@ -76,7 +76,7 @@ const VALID_TRANSITIONS: Record<GameState, GameState[]> = {
   MENU: ['CAR_SELECT', 'SETTINGS', 'LEADERBOARD', 'DEMO'],
   CAR_SELECT: ['CAR_PREVIEW', 'TRACK_SELECT', 'MENU'],
   CAR_PREVIEW: ['CAR_SELECT', 'TRACK_SELECT'],
-  TRACK_SELECT: ['COUNTDOWN', 'CAR_SELECT', 'SETTINGS'],
+  TRACK_SELECT: ['COUNTDOWN', 'CAR_SELECT', 'CAR_PREVIEW', 'SETTINGS'],
   COUNTDOWN: ['RACING', 'PAUSED', 'MENU'],
   RACING: ['PAUSED', 'RESULTS', 'MENU'],
   PAUSED: ['RACING', 'COUNTDOWN', 'MENU', 'SETTINGS'],
@@ -92,7 +92,7 @@ export class StateMachine {
   private listeners: Map<GameState, (() => void)[]> = new Map()
   private raceResults: RaceResults | null = null
   private selectedCarId = 'rossini-488'
-  private selectedTrackId = 'midnight-circuit'
+  private selectedTrackId = 'drag-strip'
   private settings: GameSettings = loadSettings()
 
   getCurrent(): GameState {
@@ -104,9 +104,15 @@ export class StateMachine {
   }
 
   transition(next: GameState): boolean {
-    if (this.current === next) return false
+    if (this.current === next) {
+      console.warn(`[StateMachine] transition ignored: already in ${next}`)
+      return false
+    }
     const allowed = VALID_TRANSITIONS[this.current]
-    if (!allowed || !allowed.includes(next)) return false
+    if (!allowed || !allowed.includes(next)) {
+      console.warn(`[StateMachine] invalid transition: ${this.current} → ${next}`)
+      return false
+    }
     this.previous = this.current
     this.current = next
     this.notify(next)

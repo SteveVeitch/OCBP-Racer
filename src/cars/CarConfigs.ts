@@ -1,4 +1,4 @@
-import { CarConfig } from '../physics/CarController'
+import { CarConfig, GearboxConfig } from '../physics/CarController'
 
 export interface EngineDefinition {
   type: string
@@ -19,7 +19,48 @@ export interface CarDefinition {
   config: CarConfig
   description: string
   engine: EngineDefinition
+  gearbox?: GearboxConfig
   releaseChannel: 'green' | 'blue'
+}
+
+// Rossini 488 — 7-speed DCT (Ferrari 488 Pista)
+const ROSSINI_GB: GearboxConfig = {
+  gearRatios: [3.08, 2.19, 1.63, 1.27, 1.03, 0.87, 0.75],
+  finalDrive: 4.131,
+  shiftUpRPM: 7000,
+  shiftDownRPM: 3500,
+  idleRPM: 800,
+  redlineRPM: 8000
+}
+
+// Weissach GT3 — 7-speed PDK (Porsche 911 GT3 RS)
+const WEISSACH_GB: GearboxConfig = {
+  gearRatios: [3.91, 2.29, 1.74, 1.41, 1.18, 1.02, 0.88],
+  finalDrive: 3.862,
+  shiftUpRPM: 8000,
+  shiftDownRPM: 3500,
+  idleRPM: 800,
+  redlineRPM: 9000
+}
+
+// Kaiju GT-R — 6-speed dual-clutch (Nissan GT-R)
+const KAIJU_GB: GearboxConfig = {
+  gearRatios: [4.06, 2.30, 1.60, 1.25, 1.00, 0.80],
+  finalDrive: 3.921,
+  shiftUpRPM: 6500,
+  shiftDownRPM: 3000,
+  idleRPM: 800,
+  redlineRPM: 7200
+}
+
+// Stingray Z06 — 8-speed DCT (Chevrolet Corvette Z06)
+const STINGRAY_GB: GearboxConfig = {
+  gearRatios: [2.97, 2.07, 1.43, 1.12, 0.91, 0.77, 0.67, 0.59],
+  finalDrive: 4.434,
+  shiftUpRPM: 7500,
+  shiftDownRPM: 3500,
+  idleRPM: 800,
+  redlineRPM: 8600
 }
 
 export const CARS: CarDefinition[] = [
@@ -45,7 +86,7 @@ export const CARS: CarDefinition[] = [
       brakeForce: 130,
       steerSpeed: 2.2,
       maxSteerAngle: 0.45,
-      maxSpeed: 235,
+      maxSpeed: 280,
       dragCoeff: 1.5,
       peakGrip: 1.9,
       downforce: 1.2,
@@ -53,6 +94,7 @@ export const CARS: CarDefinition[] = [
       slipAngleLimit: 25,
       turboLagTime: 0.15
     },
+    gearbox: ROSSINI_GB,
     releaseChannel: 'green'
   },
   {
@@ -77,7 +119,7 @@ export const CARS: CarDefinition[] = [
       brakeForce: 140,
       steerSpeed: 2.8,
       maxSteerAngle: 0.42,
-      maxSpeed: 245,
+      maxSpeed: 275,
       dragCoeff: 1.4,
       peakGrip: 2.4,
       downforce: 1.8,
@@ -85,6 +127,7 @@ export const CARS: CarDefinition[] = [
       slipAngleLimit: 20,
       turboLagTime: 0.0
     },
+    gearbox: WEISSACH_GB,
     releaseChannel: 'blue'
   },
   {
@@ -109,7 +152,7 @@ export const CARS: CarDefinition[] = [
       brakeForce: 110,
       steerSpeed: 2.6,
       maxSteerAngle: 0.48,
-      maxSpeed: 250,
+      maxSpeed: 270,
       dragCoeff: 1.6,
       peakGrip: 1.6,
       downforce: 0.8,
@@ -117,6 +160,7 @@ export const CARS: CarDefinition[] = [
       slipAngleLimit: 35,
       turboLagTime: 0.25
     },
+    gearbox: KAIJU_GB,
     releaseChannel: 'blue'
   },
   {
@@ -141,7 +185,7 @@ export const CARS: CarDefinition[] = [
       brakeForce: 125,
       steerSpeed: 3.2,
       maxSteerAngle: 0.44,
-      maxSpeed: 265,
+      maxSpeed: 285,
       dragCoeff: 1.3,
       peakGrip: 2.1,
       downforce: 1.5,
@@ -149,6 +193,7 @@ export const CARS: CarDefinition[] = [
       slipAngleLimit: 22,
       turboLagTime: 0.0
     },
+    gearbox: STINGRAY_GB,
     releaseChannel: 'blue'
   }
 ]

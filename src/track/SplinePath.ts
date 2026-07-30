@@ -32,4 +32,21 @@ export class SplinePath {
     const up = new THREE.Vector3(0, 1, 0)
     return new THREE.Vector3().crossVectors(up, tangent).normalize()
   }
+
+  getClosestT(position: THREE.Vector3, samples: number = 200): number {
+    let closestT = 0
+    let closestDist = Infinity
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples
+      const point = this.getPoint(t)
+      const dx = position.x - point.x
+      const dz = position.z - point.z
+      const dist = dx * dx + dz * dz
+      if (dist < closestDist) {
+        closestDist = dist
+        closestT = t
+      }
+    }
+    return closestT
+  }
 }

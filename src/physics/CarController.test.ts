@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { CarController, CarConfig } from './CarController'
+import { CarController, CarConfig, GearboxConfig } from './CarController'
 
 vi.mock('@dimforge/rapier3d-compat', () => ({ default: {} }))
 
@@ -16,6 +16,15 @@ const DEFAULT_CONFIG: CarConfig = {
   slipAnglePeak: 8,
   slipAngleLimit: 25,
   turboLagTime: 0.0,
+}
+
+const TEST_GBOX: GearboxConfig = {
+  gearRatios: [3.08, 2.19, 1.63, 1.27, 1.03, 0.87, 0.75],
+  finalDrive: 3.45,
+  shiftUpRPM: 4500,
+  shiftDownRPM: 3000,
+  idleRPM: 800,
+  redlineRPM: 8000
 }
 
 function makeCarConfig(overrides: Partial<CarConfig> = {}): CarConfig {
@@ -66,63 +75,91 @@ describe('CarController (10-2-UNIT-01)', () => {
   })
 
   describe('brake force', () => {
-    it('high speed: speedScale=1.0 at 54 km/h (15 m/s)', () => {
+    it('high speed: brakeImpulse = brakeForce*140 * speedFactor * dt at 15 m/s', () => {
       body._setVelocity(0, 0, 15)
       const car = new CarController(body as any, mesh as any)
-      car.update(1 / 60, makeInput({ brake: 1.0 }))
+      const dt = 1 / 60
+      car.update(dt, makeInput({ brake: 1.0 }))
 
       const brakeImpulse = body.applyImpulse.mock.calls.find(
         (c: any) => c[0].x < 0 || c[0].z < 0
       )
       expect(brakeImpulse).toBeDefined()
       const magnitude = Math.sqrt(brakeImpulse![0].x ** 2 + brakeImpulse![0].z ** 2)
-      expect(magnitude).toBeCloseTo(2000, 0)
+      expect(magnitude).toBeCloseTo(2000 * 140 * dt, -1)
     })
 
-    it('low speed: speedScale=0.44 at 2 m/s', () => {
+    it('low speed: speedFactor scales brake proportionally below 10 m/s', () => {
       body._setVelocity(0, 0, 2)
       const car = new CarController(body as any, mesh as any)
-      car.update(1 / 60, makeInput({ brake: 1.0 }))
+      const dt = 1 / 60
+      car.update(dt, makeInput({ brake: 1.0 }))
 
       const brakeImpulse = body.applyImpulse.mock.calls.find(
         (c: any) => c[0].x < 0 || c[0].z < 0
       )
       expect(brakeImpulse).toBeDefined()
+      const speedFactor = 2 / 10
+      const expected = 2000 * 140 * speedFactor * dt
       const magnitude = Math.sqrt(brakeImpulse![0].x ** 2 + brakeImpulse![0].z ** 2)
-      const speedScale = 0.3 + 0.7 * Math.min(1, 2 / 10)
-      expect(speedScale).toBeCloseTo(0.44, 2)
-      expect(magnitude).toBeCloseTo(2000 * speedScale, 0)
+      expect(magnitude).toBeCloseTo(expected, -1)
     })
 
-    it('reverse threshold: applies reverse force at forwardSpeed <= 1.0 m/s', () => {
-      body._setVelocity(0, 0, 0.5)
+    it('reverse: applies reverse force when going backward (forwardSpeed < -0.5)', () => {
+      body._setVelocity(0, 0, -1)
       const car = new CarController(body as any, mesh as any)
       car.update(1 / 60, makeInput({ brake: 1.0 }))
 
       const reverseImpulse = body.applyImpulse.mock.calls.find(
-        (c: any) => {
-          const mag = Math.sqrt(c[0].x ** 2 + c[0].z ** 2)
-          return mag > 0 && !(c[0].x < 0 && c[0].z < 0) || (c[0].x === 0 && c[0].z < 0)
-        }
+        (c: any) => Math.abs(c[0].x) < 0.01 && c[0].z < 0
       )
       expect(reverseImpulse).toBeDefined()
-      const magnitude = Math.sqrt(reverseImpulse![0].x ** 2 + reverseImpulse![0].z ** 2)
+      const magnitude = Math.abs(reverseImpulse![0].z)
       expect(magnitude).toBeCloseTo(800 * 0.4, 0)
     })
 
-    it('reverse speed cap: does not apply reverse if speed >= 35% maxSpeed', () => {
-      const maxSpeedMS = 235 / 3.6
-      const reverseCap = maxSpeedMS * 0.35
-      body._setVelocity(reverseCap + 1, 0, 0.5)
+    it('reverse speed cap: does not apply reverse if speed >= 20mph cap', () => {
+      body._setVelocity(0, 0, 10)
       const car = new CarController(body as any, mesh as any)
 
       body.applyImpulse.mockClear()
       car.update(1 / 60, makeInput({ brake: 1.0 }))
 
-      const reverseImpulse = body.applyImpulse.mock.calls.find((c: any) => {
-        return Math.abs(c[0].x) < 0.01 && c[0].z < 0
+      const forwardVel = body.applyImpulse.mock.calls.find((c: any) => {
+        return Math.abs(c[0].x) < 0.01 && c[0].z < -100
       })
-      expect(reverseImpulse).toBeUndefined()
+      expect(forwardVel).toBeDefined()
+
+      const reverseMag = 800 * 0.15
+      const hasReverse = body.applyImpulse.mock.calls.some((c: any) => {
+        return Math.abs(c[0].x) < 0.01 && Math.abs(c[0].z + reverseMag) < 10
+      })
+      expect(hasReverse).toBe(false)
+    })
+
+    it('engine braking: applies small impulse when throttle=0 and brake=0 at speed', () => {
+      body._setVelocity(0, 0, 15)
+      const car = new CarController(body as any, mesh as any)
+      car.update(1 / 60, makeInput())
+
+      const engineBrakeImpulse = body.applyImpulse.mock.calls.find(
+        (c: any) => c[0].z < -0.1 && c[0].z > -10
+      )
+      expect(engineBrakeImpulse).toBeDefined()
+    })
+  })
+
+  describe('gearing', () => {
+    it('starts in 1st gear (index 0) with gearbox config', () => {
+      const car = new CarController(body as any, mesh as any, makeCarConfig({ gearbox: TEST_GBOX }))
+      expect(car.getCurrentGear()).toBe(0)
+      expect(car.getGearCount()).toBe(7)
+    })
+
+    it('starts in gear 0 with default (single-ratio) config', () => {
+      const car = new CarController(body as any, mesh as any)
+      expect(car.getCurrentGear()).toBe(0)
+      expect(car.getGearCount()).toBe(1)
     })
   })
 
@@ -214,16 +251,28 @@ describe('CarController (10-2-UNIT-01)', () => {
   })
 
   describe('RPM', () => {
-    it('returns 7500 at speedRatio=1.0', () => {
+    it('with gearbox: returns calculated RPM at speed', () => {
+      const gbConfig = { gearbox: TEST_GBOX }
+      body._setVelocity(0, 0, 15)
+      const car = new CarController(body as any, mesh as any, makeCarConfig(gbConfig))
+
+      car.update(1 / 60, makeInput())
+      expect(car.getRPM()).toBeGreaterThan(800)
+      expect(car.getRPM()).toBeLessThan(8500)
+    })
+
+    it('direct drive (no gearbox): ~1948 RPM at 235 km/h max speed', () => {
       const maxSpeedMS = 235 / 3.6
       body._setVelocity(0, 0, maxSpeedMS)
       const car = new CarController(body as any, mesh as any)
 
       car.update(1 / 60, makeInput())
-      expect(car.getRPM()).toBeCloseTo(7500, 0)
+      const wheelRPS = maxSpeedMS / (0.32 * 2 * Math.PI)
+      const expectedRPM = wheelRPS * 60
+      expect(car.getRPM()).toBeCloseTo(expectedRPM, -1)
     })
 
-    it('returns 800 at speedRatio=0', () => {
+    it('returns idleRPM at zero speed', () => {
       body._setVelocity(0, 0, 0)
       const car = new CarController(body as any, mesh as any)
 

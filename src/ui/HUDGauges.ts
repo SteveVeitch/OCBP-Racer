@@ -95,9 +95,9 @@ export class HUDGauges {
     this.drawGaugeBase(ctx, cx, cy, r)
     this.drawArc(ctx, cx, cy, r, START, START + SPEED_SPAN)
     this.drawSpeedTicks(ctx, cx, cy, r, maxVal, data.speedUnit)
-    this.drawNeedle(ctx, cx, cy, r - 20, START, SPEED_SPAN, (this.currentSpeed / maxVal) * 2)
+    this.drawNeedle(ctx, cx, cy, r - 20, START, SPEED_SPAN, this.currentSpeed / maxVal)
     this.drawCenterHub(ctx, cx, cy)
-    this.drawCenterText(ctx, cx, cy - 6, Math.round(this.currentSpeed * 2).toString(), 22, '#ffffff')
+    this.drawCenterText(ctx, cx, cy - 6, Math.round(this.currentSpeed).toString(), 22, '#ffffff')
     this.drawCenterLabel(ctx, cx, cy + 18, data.speedUnit === 'mph' ? 'MPH' : 'KM/H')
   }
 
@@ -111,9 +111,9 @@ export class HUDGauges {
     this.drawArc(ctx, cx, cy, r, START, START + REV_SPAN)
     this.drawRedlineZone(ctx, cx, cy, r, data.redline, maxVal)
     this.drawRpmTicks(ctx, cx, cy, r, maxVal)
-    this.drawNeedle(ctx, cx, cy, r - 20, START, REV_SPAN, (this.currentRpm / maxVal) * 3)
+    this.drawNeedle(ctx, cx, cy, r - 20, START, REV_SPAN, this.currentRpm / maxVal)
     this.drawCenterHub(ctx, cx, cy)
-    this.drawCenterText(ctx, cx, cy - 6, Math.round(this.currentRpm * 3).toString(), 20, '#ffffff')
+    this.drawCenterText(ctx, cx, cy - 6, Math.round(this.currentRpm).toString(), 20, '#ffffff')
     this.drawCenterLabel(ctx, cx, cy + 18, 'RPM')
   }
 

@@ -851,6 +851,7 @@ export class Game {
       this.cameraSwitchPressed = true
       if (currentState === 'RACING' || currentState === 'COUNTDOWN') {
         this.cameraController.cycleView()
+        this.state.updateSettings({ cameraDefault: this.cameraController.getView() })
       }
     } else if (!inputState.cameraSwitch) {
       this.cameraSwitchPressed = false
@@ -1191,7 +1192,9 @@ export class Game {
       boost: this.car.getBoostLevel(),
       redline: carDef.engine.redline,
       maxSpeed: this.car.getMaxSpeed(),
-      hasTurbo: this.car.getConfig().turboLagTime > 0
+      hasTurbo: this.car.getConfig().turboLagTime > 0,
+      gear: this.car.getCurrentGear(),
+      gearCount: this.car.getGearCount()
     })
   }
 

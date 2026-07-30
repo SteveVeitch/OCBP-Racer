@@ -1,7 +1,10 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "username": "Steve Veitch",
-  "instructions": ["_bmad-output/planning-artifacts/epics.md"],
+  "instructions": [
+    "_bmad-output/planning-artifacts/epics.md",
+    "_bmad-output/planning-artifacts/SDD-GATE.md"
+  ],
   "references": {
     "bmad-output": {
       "path": "./_bmad-output",

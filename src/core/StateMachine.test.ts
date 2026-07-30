@@ -36,7 +36,7 @@ describe('StateMachine', () => {
     })
 
     it('has default track', () => {
-      expect(sm.getSelectedTrack()).toBe('midnight-circuit')
+      expect(sm.getSelectedTrack()).toBe('drag-strip')
     })
   })
 
@@ -316,7 +316,7 @@ describe('StateMachine', () => {
       expect(settings.engineVolume).toBe(0.6)
       expect(settings.speedUnit).toBe('mph')
       expect(settings.graphicsQuality).toBe('high')
-      expect(settings.releaseChannel).toBe('green')
+      expect(settings.releaseChannel).toBe('blue')
     })
 
     it('updates settings partially', () => {

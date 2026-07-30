@@ -12,3 +12,7 @@
 - [x] **transition() return value ignored by existing callers** (resolved 2026-07-30)
   - Source: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
   - Fix: Added `console.warn` inside `StateMachine.transition()` for both self-transition and invalid-transition failures — all ~100 callers now benefit from diagnostic logging without needing individual checks.
+
+## Deferred from: code review of SPEC-12-1 (2026-07-30)
+
+- Main bloom pass threshold 1.5 disables bloom [Game.ts:300] — pre-existing issue, threshold should be 0.85 per spec. Not introduced by this story (was present in original `setupPostProcessing`).

@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-07-20
-last_updated: 2026-07-25
+last_updated: 2026-07-30
 project: OCBP Racer
 project_key: NOKEY
 tracking_system: file-system
@@ -41,53 +41,53 @@ development_status:
   1-6-menu-selection-ui: done
   1-7-race-results: done
   1-8-in-race-hud: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
   # Epic 2: Car Showcase
   epic-2: done
   2-1-car-preview-scene: done
   2-2-car-spec-card: done
-  epic-2-retrospective: optional
+  epic-2-retrospective: done
 
   # Epic 3: Race Customization
   epic-3: done
   3-1-weather-override: done
   3-2-time-of-day-override: done
   3-3-ai-difficulty-override: done
-  epic-3-retrospective: optional
+  epic-3-retrospective: done
 
   # Epic 4: Immersive Cameras
   epic-4: done
   4-1-camera-views: done
   4-2-camera-settings: done
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 
   # Epic 5: Dynamic Audio
   epic-5: done
   5-1-procedural-engine-audio: done
   5-2-tire-wind-audio: done
   5-3-ui-effects-audio: done
-  epic-5-retrospective: optional
+  epic-5-retrospective: done
 
   # Epic 6: Personalized Controls
   epic-6: done
   6-1-keyboard-rebinding: done
   6-2-gamepad-support: done
-  epic-6-retrospective: optional
+  epic-6-retrospective: done
 
   # Epic 7: Settings & Preferences
   epic-7: done
   7-1-settings-menu: done
   7-2-settings-persistence: done
   7-3-pause-menu: done
-  epic-7-retrospective: optional
+  epic-7-retrospective: done
 
   # Epic 8: Performance Leaderboards
   epic-8: done
   8-1-leaderboard-storage: done
   8-2-leaderboard-ui: done
   8-3-race-metrics: done
-  epic-8-retrospective: optional
+  epic-8-retrospective: done
 
   # Epic 9: Demo Showcase
   epic-9: done
@@ -101,3 +101,7 @@ development_status:
   10-1-p0-critical-tests: done
   10-2-physics-ai-tests: done
   10-3-e2e-test-automation: done
+
+  # Epic 12: Performance Tuning
+  epic-12: in-progress
+  12-1-diagnose-startup-hitch: done

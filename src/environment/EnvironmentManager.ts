@@ -213,6 +213,18 @@ export class EnvironmentManager {
   private sharedMountainTrunkMat = new THREE.MeshStandardMaterial({ color: 0x443322, roughness: 0.95 })
   private sharedChimneyMat = new THREE.MeshStandardMaterial({ color: 0x554444, roughness: 0.85, metalness: 0.15 })
   private sharedBandMat = new THREE.MeshStandardMaterial({ color: 0xcc3333, roughness: 0.6, metalness: 0.3 })
+  private sharedBandGeom: THREE.CylinderGeometry | null = null
+  private sharedDodecahedronGeom2: THREE.DodecahedronGeometry | null = null
+  private sharedDodecahedronGeom4: THREE.DodecahedronGeometry | null = null
+  private sharedDodecahedronGeom6: THREE.DodecahedronGeometry | null = null
+  private geomCache = new Map<string, THREE.BufferGeometry>()
+
+  private getOrCreateGeom<T extends THREE.BufferGeometry>(key: string, factory: () => T): T {
+    if (this.geomCache.has(key)) return this.geomCache.get(key) as T
+    const geom = factory()
+    this.geomCache.set(key, geom)
+    return geom
+  }
 
   constructor(scene: THREE.Scene) {
     this.scene = scene
@@ -232,6 +244,10 @@ export class EnvironmentManager {
     this.scene.add(this.directionalLight)
     this.scene.fog = new THREE.FogExp2(0x0a0a15, 0.002)
     this.scene.background = new THREE.Color(0x050510)
+    this.sharedBandGeom = new THREE.CylinderGeometry(0.7, 0.7, 1.0, 10)
+    this.sharedDodecahedronGeom2 = new THREE.DodecahedronGeometry(2, 1)
+    this.sharedDodecahedronGeom4 = new THREE.DodecahedronGeometry(4, 1)
+    this.sharedDodecahedronGeom6 = new THREE.DodecahedronGeometry(6, 1)
   }
 
   async initEnvironmentMaps(renderer: THREE.WebGLRenderer, presets: TimeOfDayPreset[]): Promise<void> {
@@ -293,6 +309,26 @@ export class EnvironmentManager {
         console.warn(`Failed to load PBR textures for ${terrain}`, err)
       }
     }))
+  }
+
+  setShadowQuality(quality: 'low' | 'medium' | 'high'): void {
+    let size: number
+    switch (quality) {
+      case 'low':
+        size = 512
+        break
+      case 'medium':
+        size = 1024
+        break
+      case 'high':
+      default:
+        size = 2048
+        break
+    }
+    this.directionalLight.shadow.mapSize.width = size
+    this.directionalLight.shadow.mapSize.height = size
+    this.directionalLight.shadow.map?.dispose()
+    this.directionalLight.shadow.map = null
   }
 
   applyTimeOfDay(preset: TimeOfDayPreset, envIntensity = 0.06): void {
@@ -415,7 +451,15 @@ export class EnvironmentManager {
         }
       })
     }
+    this.clearGeomCache()
     this.decorations = []
+  }
+
+  clearGeomCache(): void {
+    for (const geom of this.geomCache.values()) {
+      geom.dispose()
+    }
+    this.geomCache.clear()
   }
 
   addDecorations(terrain: TerrainType, roadCenter: THREE.Vector3, roadRadius: number): void {
@@ -482,16 +526,17 @@ export class EnvironmentManager {
       const dist = radius * 1.4 + Math.random() * 30
       const x = center.x + Math.cos(angle) * dist
       const z = center.z + Math.sin(angle) * dist
-      const treeHeight = 3 + Math.random() * 5
-      const trunkGeom = new THREE.CylinderGeometry(0.12, 0.2, treeHeight * 0.4, 8)
+      const treeHeight = Math.round((3 + Math.random() * 5) * 2) / 2
+      const trunkH = Math.round(treeHeight * 0.4 * 10) / 10
+      const trunkGeom = this.getOrCreateGeom(`trunkC-${trunkH}`, () => new THREE.CylinderGeometry(0.12, 0.2, trunkH, 8))
       const trunk = new THREE.Mesh(trunkGeom, this.sharedCoastalTrunkMat)
       trunk.position.set(x, treeHeight * 0.2, z)
       trunk.castShadow = true
       this.scene.add(trunk)
       this.decorations.push(trunk)
 
-      const foliageR = 1.0 + Math.random() * 1.5
-      const foliageGeom = new THREE.SphereGeometry(foliageR, 10, 8)
+      const foliageR = Math.round((1.0 + Math.random() * 1.5) * 2) / 2
+      const foliageGeom = this.getOrCreateGeom(`foliage-${foliageR}`, () => new THREE.SphereGeometry(foliageR, 10, 8))
       const foliageColor = new THREE.Color().setHSL(0.28 + Math.random() * 0.06, 0.5 + Math.random() * 0.2, 0.2 + Math.random() * 0.1)
       const foliageMat = new THREE.MeshStandardMaterial({ color: foliageColor, roughness: 0.9 })
       const foliage = new THREE.Mesh(foliageGeom, foliageMat)
@@ -505,8 +550,8 @@ export class EnvironmentManager {
       const dist = radius * 1.2 + Math.random() * 10
       const x = center.x + Math.cos(angle) * dist
       const z = center.z + Math.sin(angle) * dist
-      const rockSize = 0.5 + Math.random() * 1.5
-      const rockGeom = new THREE.DodecahedronGeometry(rockSize, 1)
+      const rockSize = Math.round((0.5 + Math.random() * 1.5) * 2) / 2
+      const rockGeom = this.getOrCreateGeom(`rockC-${rockSize}`, () => new THREE.DodecahedronGeometry(rockSize, 1))
       const rockMat = createRockTexture(0x666666)
       const rock = new THREE.Mesh(rockGeom, rockMat)
       rock.position.set(x, rockSize * 0.35, z)
@@ -523,8 +568,8 @@ export class EnvironmentManager {
       const dist = radius * 1.3 + Math.random() * 40
       const x = center.x + Math.cos(angle) * dist
       const z = center.z + Math.sin(angle) * dist
-      const rockSize = 2 + Math.random() * 6
-      const rockGeom = new THREE.DodecahedronGeometry(rockSize, 1)
+      const rockSize = Math.round((2 + Math.random() * 6) * 2) / 2
+      const rockGeom = this.getOrCreateGeom(`rock-${rockSize}`, () => new THREE.DodecahedronGeometry(rockSize, 1))
       const baseVal = 0.3 + Math.random() * 0.15
       const rockColor = new THREE.Color().setHSL(0.05, 0.15, baseVal)
       const rockMat = createRockTexture(rockColor.getHex())
@@ -540,8 +585,9 @@ export class EnvironmentManager {
       const dist = radius * 1.2 + Math.random() * 20
       const x = center.x + Math.cos(angle) * dist
       const z = center.z + Math.sin(angle) * dist
-      const treeHeight = 2 + Math.random() * 4
-      const trunkGeom = new THREE.CylinderGeometry(0.1, 0.18, treeHeight * 0.4, 6)
+      const treeHeight = Math.round((2 + Math.random() * 4) * 2) / 2
+      const trunkH = Math.round(treeHeight * 0.4 * 10) / 10
+      const trunkGeom = this.getOrCreateGeom(`trunkM-${trunkH}`, () => new THREE.CylinderGeometry(0.1, 0.18, trunkH, 6))
       const trunk = new THREE.Mesh(trunkGeom, this.sharedMountainTrunkMat)
       trunk.position.set(x, treeHeight * 0.2, z)
       this.scene.add(trunk)
@@ -549,8 +595,9 @@ export class EnvironmentManager {
 
       const layers = 2 + Math.floor(Math.random() * 2)
       for (let l = 0; l < layers; l++) {
-        const layerR = (1.2 - l * 0.3) + Math.random() * 0.3
-        const coneGeom = new THREE.ConeGeometry(layerR, treeHeight * 0.3, 7)
+        const layerR = Math.round(((1.2 - l * 0.3) + Math.random() * 0.3) * 4) / 4
+        const coneH = Math.round(treeHeight * 0.3 * 10) / 10
+        const coneGeom = this.getOrCreateGeom(`cone-${layerR}-${coneH}`, () => new THREE.ConeGeometry(layerR, coneH, 7))
         const coneColor = new THREE.Color().setHSL(0.3, 0.4 + Math.random() * 0.2, 0.15 + Math.random() * 0.1)
         const coneMat = new THREE.MeshStandardMaterial({ color: coneColor, roughness: 0.9 })
         const cone = new THREE.Mesh(coneGeom, coneMat)
@@ -568,16 +615,16 @@ export class EnvironmentManager {
       const dist = radius * 1.3 + Math.random() * 20
       const x = center.x + Math.cos(angle) * dist
       const z = center.z + Math.sin(angle) * dist
-      const w = 6 + Math.random() * 10
-      const h = 6 + Math.random() * 14
-      const d = 6 + Math.random() * 10
+      const w = Math.round((6 + Math.random() * 10) * 2) / 2
+      const h = Math.round((6 + Math.random() * 14) * 2) / 2
+      const d = Math.round((6 + Math.random() * 10) * 2) / 2
 
       const hue = 15 + Math.random() * 20
       const lightness = 0.2 + Math.random() * 0.1
       const winTex = createBuildingTexture(hue, lightness, 0.4)
       winTex.repeat.set(1, h / 10)
 
-      const geom = new THREE.BoxGeometry(w, h, d)
+      const geom = this.getOrCreateGeom(`indBldg-${w}-${h}-${d}`, () => new THREE.BoxGeometry(w, h, d))
       const mat = new THREE.MeshStandardMaterial({
         map: winTex,
         roughness: 0.8,
@@ -591,7 +638,7 @@ export class EnvironmentManager {
       this.decorations.push(mesh)
 
       const baseH = 1.5
-      const baseGeom = new THREE.BoxGeometry(w + 0.4, baseH, d + 0.4)
+      const baseGeom = this.getOrCreateGeom(`indBase-${Math.round((w + 0.4) * 10)}-${Math.round((d + 0.4) * 10)}`, () => new THREE.BoxGeometry(w + 0.4, baseH, d + 0.4))
       const baseMesh = new THREE.Mesh(baseGeom, this.sharedIndustrialBaseMat)
       baseMesh.position.set(x, baseH / 2, z)
       baseMesh.receiveShadow = true
@@ -603,16 +650,15 @@ export class EnvironmentManager {
       const dist = radius * 1.2 + Math.random() * 12
       const x = center.x + Math.cos(angle) * dist
       const z = center.z + Math.sin(angle) * dist
-      const chimneyH = 12 + Math.random() * 10
-      const chimneyGeom = new THREE.CylinderGeometry(0.6, 0.8, chimneyH, 10)
+      const chimneyH = Math.round((12 + Math.random() * 10) * 2) / 2
+      const chimneyGeom = this.getOrCreateGeom(`chimney-${chimneyH}`, () => new THREE.CylinderGeometry(0.6, 0.8, chimneyH, 10))
       const chimney = new THREE.Mesh(chimneyGeom, this.sharedChimneyMat)
       chimney.position.set(x, chimneyH / 2, z)
       chimney.castShadow = true
       this.scene.add(chimney)
       this.decorations.push(chimney)
 
-      const bandGeom = new THREE.CylinderGeometry(0.7, 0.7, 1.0, 10)
-      const band = new THREE.Mesh(bandGeom, this.sharedBandMat)
+      const band = new THREE.Mesh(this.sharedBandGeom!, this.sharedBandMat)
       band.position.set(x, chimneyH * 0.75, z)
       this.scene.add(band)
       this.decorations.push(band)
@@ -653,5 +699,10 @@ export class EnvironmentManager {
     this.sharedMountainTrunkMat.dispose()
     this.sharedChimneyMat.dispose()
     this.sharedBandMat.dispose()
+    this.sharedBandGeom?.dispose()
+    this.sharedDodecahedronGeom2?.dispose()
+    this.sharedDodecahedronGeom4?.dispose()
+    this.sharedDodecahedronGeom6?.dispose()
+    this.clearGeomCache()
   }
 }

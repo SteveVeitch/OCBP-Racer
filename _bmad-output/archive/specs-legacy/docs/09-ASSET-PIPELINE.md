@@ -14,12 +14,14 @@
 |----------|--------|--------|--------|
 | Cars | GLTF | Sketchfab (CC-BY-4.0) | **Done** — 4 models |
 | Track | Procedural | Generated in code | **Done** — spline + TrackBuilder |
-| HDR Maps | EXR/HDR | ambientCG (CC0) | **Done** — 4 maps |
+| HDR Maps | EXR | ambientCG (CC0) | **Done** — 4 maps |
 | Ground Textures | JPG | ambientCG (CC0) | **Done** — 4 terrain types |
-| Buildings | GLTF | TBD | Post-MVP |
-| Decorations | GLTF | TBD | Post-MVP |
+| Buildings | Procedural | Canvas texture + BoxGeometry | **Done** |
+| Decorations | Procedural | Cylinder/Cone/Sphere/Dodecahedron | **Done** |
 
-### 2.1.1 Car GLTF Models (Current)
+### 2.1.1 Car GLTF Models
+
+#### Model Inventory
 
 | Car | GLTF Model | Artist | License | Folder |
 |-----|-----------|--------|---------|--------|
@@ -28,319 +30,138 @@
 | Kaiju GT-R | Nissan GT-R R35 Nismo | vecarz | CC-BY-4.0 | `assets/models/nissan_gt-r_r35_nismo__www.vecarz.com/` |
 | Stingray Z06 | 2020 Chevrolet Corvette C8 Stingray | Ddiaz Design | CC-BY-4.0 | `assets/models/2020_chevrolet_corvette_c8_stingray/` |
 
-**Attribution Requirement:** All CC-BY-4.0 models require attribution in `README.md` with links to original source and license.
+#### Target Lengths (auto-scaling from bounding box)
 
-### 2.1.2 HDR Environment Maps
+| Car | Target Z-Length (m) |
+|-----|-------------------|
+| Rossini 488 | 4.3 |
+| Weissach GT3 | 4.6 |
+| Kaiju GT-R | 4.4 |
+| Stingray Z06 | 4.2 |
 
-| Time of Day | File | Source | License |
-|-------------|------|--------|---------|
-| Dawn | `dawn_1k.exr` | ambientCG | CC0 |
-| Day | `day_1k.exr` | ambientCG | CC0 |
-| Dusk | `dusk_1k.exr` | ambientCG | CC0 |
-| Night | `night_1k.exr` | ambientCG | CC0 |
+The auto-scaling computes the model's Z-axis bounding box and scales so `size.z` equals the target length. This normalizes models from different sources to consistent real-world dimensions. See `CarFactory.preloadModels()` at `src/cars/CarFactory.ts:242-273`.
 
-### 2.1.3 PBR Ground Textures
+### 2.1.2 GLTF Wheel Extraction
+
+Only **Rossini 488** and **Stingray Z06** use GLTF-extracted wheels (named node lookup). Weissach GT3 and Kaiju GT-R fall back to procedural cylinder wheels.
+
+| Car | Wheel Nodes | Rim Nodes |
+|-----|------------|-----------|
+| Rossini 488 | 4 named tyre nodes (`gt3:LOD_A_TYRE_*`) | 4 named rim nodes (`gt3:LOD_A_WHEEL_*`) |
+| Weissach GT3 | Empty array → procedural | None |
+| Kaiju GT-R | Empty array → procedural | None |
+| Stingray Z06 | 4 named nodes (`Front Left Wheel`, etc.) | None |
+
+The extraction logic (`CarFactory.wrapGLTFWheels()` at line 434):
+1. Finds each tyre node by name (depth-first traversal)
+2. Captures the world transform
+3. Centers the node geometry
+4. Resets local position/rotation to captured world values
+5. Re-parents rim sub-nodes under the tyre node
+6. Stores references on `mesh.userData.gltfWheels`
+
+Wheel animation in `CarController.updateMesh()` (lines 473-500):
+- Front wheels: `rotation.x = wheelSpin`, `rotation.y = currentSteer`
+- Rear wheels: `rotation.x = wheelSpin` only
+- Body roll (Z-axis) clamped to ±5°
+
+### 2.1.3 Material Overrides on GLTF Models
+
+After cloning the cached GLTF scene in `createCarMesh()` (line 379-417):
+
+1. Shadow maps enabled: `castShadow = true`, `receiveShadow = true`
+2. PBR paint tinting: materials with `roughness < 0.5 && metalness > 0.3` are cloned and tinted to the car's definition color
+3. Light geometry added: headlight/taillight emissive boxes + SpotLight/PointLight objects
+
+Fallback materials (used by procedural wheels and light geometry):
+
+| Material | Properties |
+|----------|-----------|
+| paint | `roughness: 0.25, metalness: 0.85, color: per-car` |
+| glass | `roughness: 0.1, metalness: 0.9, transparent: true, opacity: 0.3` |
+| grille | `roughness: 0.6, metalness: 0.4, color: #0a0a0a` |
+| chrome | `roughness: 0.15, metalness: 0.95, color: #aaaaaa` |
+| headlight | `emissive: #ffffcc, emissiveIntensity: 3.0` |
+| taillight | `emissive: #ff2200, emissiveIntensity: 2.0` |
+| dark | `roughness: 0.8, metalness: 0.2, color: #111111` |
+
+### 2.1.4 HDR Environment Maps
+
+| Time of Day | File | Source | License | Vertical Offset |
+|-------------|------|--------|---------|----------------|
+| Dawn | `assets/hdr/dawn_1k.exr` | ambientCG | CC0 | 0 |
+| Day | `assets/hdr/day_1k.exr` | ambientCG | CC0 | 0 |
+| Dusk | `assets/hdr/dusk_1k.exr` | ambientCG | CC0 | 0 |
+| Night | `assets/hdr/night_1k.exr` | ambientCG | CC0 | 0.15 |
+
+HDR maps are loaded at startup via `EXRLoader` and converted to PMREM (prefiltered mipmapped radiance environment maps) for IBL reflections. The night map uses `hdrVerticalOffset: 0.15` to shift the texture downward, bringing ground-level lighting into view.
+
+### 2.1.5 PBR Ground Textures
 
 | Terrain | Source | License | Files |
 |---------|--------|---------|-------|
-| Urban | ambientCG | CC0 | Color, NormalDX, Roughness (1K JPG) |
-| Coastal | ambientCG | CC0 | Color, NormalDX, Roughness (1K JPG) |
-| Mountain | ambientCG | CC0 | Color, NormalDX, Roughness (1K JPG) |
-| Industrial | ambientCG | CC0 | Color, NormalDX, Roughness (1K JPG) |
+| Urban (asphalt) | ambientCG | CC0 | Asphalt024B 1K (Color, NormalDX, Roughness) |
+| Coastal (sand) | ambientCG | CC0 | Ground022 1K (Color, NormalDX, Roughness) |
+| Mountain (rock) | ambientCG | CC0 | Rock026 1K (Color, NormalDX, Roughness) |
+| Industrial (concrete) | ambientCG | CC0 | Concrete039 1K (Color, NormalDX, Roughness) |
 
-### 2.2 Textures
+All textures at 1K resolution, tiled at 300×300 on the ground plane. Fallback to procedural canvas textures if PBR loading fails.
 
-| Category | Format | Resolution | Maps Required |
-|----------|--------|------------|---------------|
-| Car Paint | PNG | 2048×2048 | Albedo, Normal, Roughness, Metal |
-| Track Surface | PNG | 1024×1024 | Albedo, Normal |
-| Concrete | PNG | 512×512 | Albedo, Normal |
-| Metal | PNG | 512×512 | Albedo, Normal, Roughness, Metal |
-| Environment | HDR/PNG | 1024×1024 | Equirectangular map |
+## 3. Import Pipeline
 
-### 2.3 Audio
-
-| Category | Format | Sample Rate | Channels |
-|----------|--------|-------------|----------|
-| Engine | MP3/WAV | 44.1 kHz | Mono → Stereo |
-| Tires | MP3/WAV | 44.1 kHz | Mono → Stereo |
-| SFX | MP3/WAV | 44.1 kHz | Mono → Stereo |
-| UI | MP3/WAV | 44.1 kHz | Mono → Stereo |
-
-## 3. Placeholder Strategy
-
-### 3.1 Philosophy
-Use the simplest possible geometry to prove gameplay works. Real art comes later.
-
-### 3.2 Placeholder Assets
-
-#### Cars
-```
-Structure:
-├── Body: Box (4.5m × 1.9m × 1.3m)
-├── Cabin: Smaller box on top (offset forward)
-├── Wheels: 4 cylinders (radius 0.35m, width 0.25m)
-└── Color: Solid color per car
-
-Colors:
-  Phantom GT:  #f0f0f0 (white)
-  Viper RS:    #006400 (dark green)
-  Inferno SS:  #8b0000 (dark red)
-  AeroVen TT:  #0066ff (blue)
-```
-
-#### Track
-```
-Structure:
-├── Road: Extruded spline (flat plane)
-├── Barriers: Thin boxes along edges
-├── Buildings: Tall boxes in background
-└── Ground: Large dark plane
-```
-
-### 3.3 Placeholder Textures
-- Use solid colors for all surfaces in MVP
-- Add simple noise/variation in post-processing
-- No texture files needed for MVP placeholders
-
-## 4. Real Asset Pipeline
-
-### 4.1 3D Model Workflow
+### 3.1 Car Model Import Steps
 
 ```
-1. Model in Blender (or other DCC tool)
-   ↓
-2. Export as GLTF/GLB
-   ↓
-3. Optimize (Draco compression, LOD generation)
-   ↓
-4. Place in assets/models/
-   ↓
-5. Reference in car config JSON
-   ↓
-6. Load at runtime via Three.js GLTFLoader
+1. Source GLTF model (Sketchfab CC-BY-4.0 or other)
+2. Place in assets/models/<car-name>/scene.gltf
+3. Add path to GLTF_PATHS in src/cars/CarFactory.ts:122-127
+4. Add target Z-length to TARGET_LENGTHS in src/cars/CarFactory.ts:129-134
+   (measure real-world car length in meters)
+5. If model has named wheel nodes, add to GLTF_WHEEL_NAMES:198-213
+6. If model has named rim nodes, add to GLTF_RIM_NAMES:215-222
+7. Define LIGHT_OFFSETS for headlight/taillight positions:157-190
+8. Add car definition to CARS[] array in src/cars/CarConfigs.ts
+9. Run npm run build to verify no TypeScript errors
+10. Run npm test to verify existing tests still pass
 ```
 
-### 4.2 Model Requirements
+### 3.2 Model Requirements
 
-#### Car Models (GLTF)
-```
-Format:          GLTF (.gltf, not .glb)
-Scale:           Real-world (meters), auto-scaled to TARGET_LENGTHS
-Origin:          Center of car, ground level
-Forward:         -Z axis (Three.js convention)
-Materials:       PBR (metalness/roughness workflow)
-Loading:         GLTFLoader → modelCache → per-car overrides
-Fallback:        Procedural box mesh if GLTF fails
-```
+| Requirement | Value |
+|-------------|-------|
+| Format | GLTF (.gltf, not .glb) |
+| Scale | Real-world meters (auto-scaled to TARGET_LENGTHS) |
+| Origin | Center of car at ground level |
+| Forward direction | -Z (Three.js convention) |
+| Up direction | +Y |
+| Materials | PBR (metalness/roughness) |
+| Wheel naming | Predictable per-wheel node names for extraction |
 
-**Per-model overrides:**
-- `scaleMultiplier` — extra scale factor (Kaiju GT-R: 2.6, others: 1.0)
-- `yOffsetOverride` — vertical offset (Kaiju GT-R: 0.15)
-- `glftWheelNames` — wheel group names to spin (empty = no spin)
-- `gltfRimNames` — rim group names (optional)
+### 3.3 Validation Checklist
 
-#### Track Models
-```
-Polygon Budget:    50,000 triangles (road + barriers)
-Format:           Procedural generation from spline data
-Collision:        Generated separately (simplified mesh)
-```
+- [ ] Bounding box auto-scaling produces correct visual scale
+- [ ] Y-offset grounds the car at y=0 (no floating or clipping)
+- [ ] Wheel nodes are correctly identified by name
+- [ ] Rim sub-nodes are properly re-parented under tyre nodes
+- [ ] Headlight/taillight positions match the model geometry
+- [ ] Material tinting correctly identifies paint surfaces (roughness < 0.5, metalness > 0.3)
+- [ ] Shadows render correctly (no self-shadowing artifacts)
+- [ ] Lights toggle correctly (on for dawn/dusk/night, off for day)
 
-### 4.3 Texture Workflow
+### 3.4 Known Pitfalls
 
-```
-1. Create/source textures
-   ↓
-2. Resize to target resolution
-   ↓
-3. Convert to PNG (albedo, normal) or JPEG (roughness)
-   ↓
-4. Generate mipmaps (automatic in Three.js)
-   ↓
-5. Place in assets/textures/
-   ↓
-6. Reference in material definitions
-```
+- **Scale mismatches**: Always verify the auto-scaled model against the target Z-length. The `MODEL_OVERRIDES` map exists for manual scale adjustments but should remain empty for properly-exported models.
+- **Wheel node names**: GLTF exporters use different naming conventions. Rossini uses `gt3:LOD_A_TYRE_*` format; Stingray uses `Front Left Wheel` format. Inspect the GLTF file's node hierarchy directly.
+- **Material tinting**: The paint detection heuristic (`roughness < 0.5 && metalness > 0.3`) may miss or misidentify materials. Verify tinted areas look correct.
+- **Displaced geometry**: The Kaiju GT-R had visible rear geometry poking through — wrap the model or adjust camera clipping if this occurs.
 
-### 4.4 Texture Requirements
+## 4. Asset Budget
 
-#### Car Textures
-```
-Albedo:     RGB, no alpha, sRGB color space
-Normal:     RGB, tangent space, linear color space
-Roughness:  Grayscale, linear color space
-Metalness:  Grayscale, linear color space
-
-Packing:    Can pack Roughness (G), Metal (B), AO (R) into single texture
-```
-
-#### Track Textures
-```
-Albedo:     RGB, tiling (seamless), sRGB
-Normal:     RGB, tiling, tangent space
-Resolution: 1024×1024 minimum
-```
-
-## 5. Asset Loading
-
-### 5.1 Loading Strategy
-```
-1. Show loading screen
-2. Load all assets in parallel
-3. Report progress (0-100%)
-4. Initialize game when complete
-5. Cache loaded assets in memory
-```
-
-### 5.2 Loading Manager
-```typescript
-// Pseudocode
-const loader = new GLTFLoader();
-const audioLoader = new AudioLoader();
-
-// Track progress
-const totalAssets = models.length + textures.length + audioFiles.length;
-let loadedAssets = 0;
-
-// Load each asset, increment counter
-onLoad: loadedAssets++;
-progress = loadedAssets / totalAssets;
-```
-
-### 5.3 Asset Caching
-- Loaded GLTF scenes cached in memory
-- Textures shared between materials where possible
-- Audio buffers pre-decoded
-
-## 6. File Organization
-
-```
-assets/
-├── models/
-│   ├── 2018_ferrari_488_gt3/
-│   │   └── scene.gltf           ← Rossini 488 (Ddiaz Design, CC-BY-4.0)
-│   ├── 2022_porsche_911_gt3_992/
-│   │   └── scene.gltf           ← Weissach GT3 (Ddiaz Design, CC-BY-4.0)
-│   ├── nissan_gt-r_r35_nismo__www.vecarz.com/
-│   │   └── scene.gltf           ← Kaiju GT-R (vecarz, CC-BY-4.0)
-│   └── 2020_chevrolet_corvette_c8_stingray/
-│       └── scene.gltf           ← Stingray Z06 (Ddiaz Design, CC-BY-4.0)
-│
-├── hdr/
-│   ├── dawn_1k.exr              ← ambientCG, CC0
-│   ├── day_1k.exr               ← ambientCG, CC0
-│   ├── dusk_1k.exr              ← ambientCG, CC0
-│   └── night_1k.exr             ← ambientCG, CC0
-│
-├── textures/
-│   ├── urban/
-│   │   ├── Urban Construction Color 1K.jpg
-│   │   ├── Urban Construction NormalDX 1K.jpg
-│   │   └── Urban Construction Roughness 1K.jpg
-│   ├── coastal/
-│   │   ├── Coastal Sand Color 1K.jpg
-│   │   ├── Coastal Sand NormalDX 1K.jpg
-│   │   └── Coastal Sand Roughness 1K.jpg
-│   ├── mountain/
-│   │   ├── Mountain Ground Color 1K.jpg
-│   │   ├── Mountain Ground NormalDX 1K.jpg
-│   │   └── Mountain Ground Roughness 1K.jpg
-│   └── industrial/
-│       ├── Industrial Metal Floor Color 1K.jpg
-│       ├── Industrial Metal Floor NormalDX 1K.jpg
-│       └── Industrial Metal Floor Roughness 1K.jpg
-│
-├── audio/
-│   ├── engine/
-│   ├── tires/
-│   ├── sfx/
-│   └── ui/
-│
-└── fonts/
-    └── Rajdhani-SemiBold.woff2  ← Google Fonts, SIL OFL 1.1
-```
-
-## 7. Asset Creation Tools
-
-### 7.1 Recommended Tools
-
-| Task | Tool | Cost |
-|------|------|------|
-| 3D Modeling | Blender | Free |
-| Texturing | Substance Painter | Paid (or trial) |
-| Texturing (free) | Material Maker | Free |
-| Audio Editing | Audacity | Free |
-| Audio (free SFX) | Freesound.org | Free |
-| Font | Google Fonts | Free |
-
-### 7.2 Blender Export Settings
-```
-Format: GLB (binary GLTF)
-Apply Modifiers: Yes
-UV Coordinates: Yes
-Materials: Export as PBR
-Draco Compression: Yes (for smaller files)
-```
-
-## 8. Asset Substitution Guide
-
-### 8.1 How to Replace Placeholder Cars
-
-```
-Step 1: Create or download a car model in GLB format
-Step 2: Verify scale (should be ~4.5m long in Blender)
-Step 3: Ensure forward is -Z, up is +Y
-Step 4: Export as GLB with Draco compression
-Step 5: Place in assets/models/cars/[car_name].glb
-Step 6: Update modelPath in car config
-Step 7: Create PBR textures (2048×2048)
-Step 8: Place textures in assets/textures/cars/
-Step 9: Update texturePath in car config
-Step 10: Test in game, adjust scale if needed
-```
-
-### 8.2 How to Replace Placeholder Track
-
-The track is procedurally generated from spline data in `06-TRACK-SPEC.md`. To replace:
-```
-Step 1: Modify control points in track config
-Step 2: Adjust road width in TrackBuilder
-Step 3: Add visual detail meshes (curbs, barriers)
-Step 4: Add decoration models (buildings, lights)
-Step 5: Test lap detection still works
-```
-
-### 8.3 How to Add New Audio
-
-```
-Step 1: Find/create audio sample (MP3 or WAV)
-Step 2: Trim to target length (loopable for continuous sounds)
-Step 3: Normalize volume
-Step 4: Convert to MP3 (128kbps minimum)
-Step 5: Place in correct assets/audio/ subfolder
-Step 6: Update AudioManager to reference new file
-Step 7: Test volume levels in game
-```
-
-## 9. Asset Budget
-
-| Category | Budget (MVP) | Budget (Final) |
-|----------|-------------|----------------|
-| 3D Models | < 5 MB | < 50 MB |
-| Textures | < 20 MB | < 200 MB |
-| Audio | < 20 MB | < 100 MB |
-| Total | < 50 MB | < 500 MB |
-
-## 10. Acceptance Criteria
-
-| Test | Pass Condition |
-|------|---------------|
-| Placeholder cars render | 4 colored boxes visible |
-| Placeholder track renders | Road surface visible |
-| GLTF loads | Real models replace placeholders |
-| Textures apply | PBR materials visible on models |
-| Audio loads | All sounds play correctly |
-| No memory leaks | Assets load/unload cleanly |
-| Loading time | < 5 seconds for all assets |
-| File sizes | Within budget |
+| Category | Current Size |
+|----------|-------------|
+| 3D Models (4 GLTF) | ~6 MB total |
+| HDR Maps (4 EXR, 1K) | ~2 MB total |
+| Ground Textures (12 JPG, 1K) | ~3 MB total |
+| Procedural Audio | 0 (generated at runtime) |
+| JavaScript bundle (gzipped) | ~1.07 MB |
+| Standalone ZIP | ~1.58 MB |

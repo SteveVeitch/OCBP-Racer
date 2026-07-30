@@ -125,6 +125,7 @@ export class Game {
   private previewAutoRotateTimer = 0
   private previewManualOverride = false
   private previewComposer: EffectComposer | null = null
+  private previewBloomPass: UnrealBloomPass | null = null
   private previewZoomLevel = 6
 
   constructor() {
@@ -354,6 +355,11 @@ export class Game {
         this.bloomPass.strength = 0
         this.bloomPass.enabled = false
         this.renderer.setPixelRatio(1)
+        if (this.previewBloomPass) {
+          this.previewBloomPass.strength = 0
+          this.previewBloomPass.threshold = 0.85
+          this.previewBloomPass.enabled = false
+        }
         break
       case 'medium':
         this.bloomPass.strength = 0.35
@@ -361,6 +367,12 @@ export class Game {
         this.bloomPass.enabled = true
         this.bloomPass.resolution.set(window.innerWidth / 2, window.innerHeight / 2)
         this.renderer.setPixelRatio(1)
+        if (this.previewBloomPass) {
+          this.previewBloomPass.strength = 0.2
+          this.previewBloomPass.threshold = 0.85
+          this.previewBloomPass.enabled = true
+          this.previewBloomPass.resolution.set(window.innerWidth / 2, window.innerHeight / 2)
+        }
         break
       case 'high':
         this.bloomPass.strength = 0.5
@@ -368,7 +380,16 @@ export class Game {
         this.bloomPass.enabled = true
         this.bloomPass.resolution.set(window.innerWidth, window.innerHeight)
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+        if (this.previewBloomPass) {
+          this.previewBloomPass.strength = 0.3
+          this.previewBloomPass.threshold = 0.85
+          this.previewBloomPass.enabled = true
+          this.previewBloomPass.resolution.set(window.innerWidth, window.innerHeight)
+        }
         break
+    }
+    if (this.environment) {
+      this.environment.setShadowQuality(quality)
     }
   }
 
@@ -396,6 +417,11 @@ export class Game {
     const tod = getTrackTimeOfDay(def, this.state.getSettings().todOverride)
     const isNight = tod.id === 'night'
 
+    const quality = this.state.getSettings().graphicsQuality
+    const lightMul = quality === 'low' ? 0 : (quality === 'medium' ? 0.5 : 1.0)
+    const lightCount = Math.max(0, Math.floor(count * lightMul))
+    const lightStep = count / Math.max(1, lightCount)
+
     const sharedPoleGeom = new THREE.CylinderGeometry(0.1, 0.12, 7, 6)
     const sharedPoleMat = new THREE.MeshStandardMaterial({ color: 0x555555 })
     const sharedBulbGeom = new THREE.SphereGeometry(0.25, 8, 8)
@@ -405,6 +431,7 @@ export class Game {
       emissiveIntensity: isNight ? 6.0 : 0
     })
 
+    let nextLightIdx = 0
     for (let i = 0; i < count; i++) {
       const t = i / count
       const point = spline.getPoint(t)
@@ -420,10 +447,11 @@ export class Game {
       bulb.position.set(right.x * 8, 7.2, right.z * 8)
       group.add(bulb)
 
-      if (isNight) {
-        const light = new THREE.PointLight(0xffcc88, 5, 30, 2)
+      if (lightCount > 0 && isNight && (lightMul >= 1 || i >= Math.floor(nextLightIdx))) {
+        const light = new THREE.PointLight(0xffcc88, quality === 'medium' ? 3 : 5, quality === 'medium' ? 20 : 30, 2)
         light.position.set(right.x * 8, 7.0, right.z * 8)
         group.add(light)
+        nextLightIdx += lightStep
       }
 
       group.position.set(point.x, 0, point.z)
@@ -445,7 +473,7 @@ export class Game {
     const timeOfDay = getTrackTimeOfDay(def, this.state.getSettings().todOverride)
     const weatherOverride = this.state.getSettings().weatherOverride
     const weather = getTrackWeather(def, weatherOverride)
-    this.environment.applyTimeOfDay(timeOfDay, def.id === 'midnight-circuit' ? 0.04 : 0.06)
+    this.environment.applyTimeOfDay(timeOfDay, timeOfDay.defaultEnvIntensity)
     this.renderer.toneMappingExposure = 0.7
     this.environment.applyWeather(weather)
     const mods = combineModifiers(
@@ -464,15 +492,34 @@ export class Game {
     this.selectedTrackId = trackId
   }
 
+  static startTimer(_label: string): number {
+    return performance.now()
+  }
+
+  static endTimer(label: string, start: number): void {
+    const elapsed = performance.now() - start
+    if (elapsed > 1) {
+      console.log(`[Perf] ${label}: ${elapsed.toFixed(1)}ms`)
+    }
+  }
+
   private startRace(): void {
     if (this.transitionCooldown > 0) return
     this.transitionCooldown = 0.3
 
+    let t0: number
+    if ((window as any).__PERF_TRACE) {
+      t0 = Game.startTimer('startRace:clearRaceEntities')
+    }
+
     this.clearRaceEntities()
+    if ((window as any).__PERF_TRACE) Game.endTimer('startRace:clearRaceEntities', t0!)
 
     const trackDef = getTrackById(this.selectedTrackId)
     const resolvedDef = trackDef || TRACKS[0]
     const timeOfDay = getTrackTimeOfDay(resolvedDef, this.state.getSettings().todOverride)
+
+    if ((window as any).__PERF_TRACE) t0 = Game.startTimer('startRace:trackRebuild')
     if (trackDef && trackDef.id !== this.track.getDefinition().id) {
       this.cleanupStreetLights()
       this.track.cleanup(this.scene, this.physics.getWorld())
@@ -485,7 +532,9 @@ export class Game {
     } else {
       this.applyEnvironment()
     }
+    if ((window as any).__PERF_TRACE) Game.endTimer('startRace:trackRebuild', t0!)
 
+    if ((window as any).__PERF_TRACE) t0 = Game.startTimer('startRace:playerCar')
     const carId = this.state.getSelectedCar()
     this.car = this.physics.createCarWithFactory(carId, this.scene)
     const startPos = this.track.getStartPosition(0)
@@ -516,7 +565,9 @@ export class Game {
       startPos.z + behindDir.z * 8
     )
     this.camera.lookAt(startPos.x, startPos.y + 1, startPos.z)
+    if ((window as any).__PERF_TRACE) Game.endTimer('startRace:playerCar', t0!)
 
+    if ((window as any).__PERF_TRACE) t0 = Game.startTimer('startRace:aiCars')
     this.aiCars = []
     this.aiControllers = []
     const allCars: CarController[] = [this.car]
@@ -538,6 +589,7 @@ export class Game {
       this.aiCars.push(aiCar)
       this.aiControllers.push(aiController)
     }
+    if ((window as any).__PERF_TRACE) Game.endTimer('startRace:aiCars', t0!)
 
     this.track.reset()
 
@@ -560,18 +612,23 @@ export class Game {
     this.countdownTimer = 0
     this.raceActive = true
 
+    if ((window as any).__PERF_TRACE) t0 = Game.startTimer('startRace:miniMap')
     if (this.miniMap) {
       this.miniMap.dispose()
     }
     this.miniMap = new MiniMap()
     this.miniMap.setTrack(this.track.getSpline())
+    if ((window as any).__PERF_TRACE) Game.endTimer('startRace:miniMap', t0!)
 
+    if ((window as any).__PERF_TRACE) t0 = Game.startTimer('startRace:audio')
     try {
       this.audio.stopRaceAudio()
       this.audio.startRaceAudio(getCarById(carId).engine)
     } catch (err) {
       logError('Audio init failed (non-fatal):', err)
     }
+    if ((window as any).__PERF_TRACE) Game.endTimer('startRace:audio', t0!)
+
     this.state.transition('COUNTDOWN')
   }
 
@@ -649,11 +706,11 @@ export class Game {
 
       this.previewComposer = new EffectComposer(this.renderer)
       this.previewComposer.addPass(new RenderPass(this.previewScene, this.previewCamera))
-      const bloom = new UnrealBloomPass(
+      this.previewBloomPass = new UnrealBloomPass(
         new THREE.Vector2(window.innerWidth, window.innerHeight),
-        0.3, 0.5, 1.5
+        0.3, 0.5, 0.85
       )
-      this.previewComposer.addPass(bloom)
+      this.previewComposer.addPass(this.previewBloomPass)
     }
 
     if (this.previewMesh) {
@@ -1403,7 +1460,7 @@ export class Game {
       this.addTrackDecorations()
     }
 
-    this.environment.applyTimeOfDay(randomTod)
+    this.environment.applyTimeOfDay(randomTod, randomTod.defaultEnvIntensity)
     this.environment.applyWeather(randomWeather)
     const mods = combineModifiers(
       randomWeather.gripMultiplier,

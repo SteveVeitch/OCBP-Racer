@@ -15,6 +15,7 @@ export interface TimeOfDayPreset {
   temperatureCelsius: number
   hdrPath?: string
   hdrVerticalOffset?: number
+  defaultEnvIntensity: number
 }
 
 export const TimeOfDayPresets: Record<string, TimeOfDayPreset> = {
@@ -31,7 +32,8 @@ export const TimeOfDayPresets: Record<string, TimeOfDayPreset> = {
     fogFar: 250,
     skyColor: new THREE.Color(0x2a2a4a),
     temperatureCelsius: 14,
-    hdrPath: 'assets/hdr/dawn_1k.exr'
+    hdrPath: 'assets/hdr/dawn_1k.exr',
+    defaultEnvIntensity: 0.06
   },
   day: {
     id: 'day',
@@ -46,7 +48,8 @@ export const TimeOfDayPresets: Record<string, TimeOfDayPreset> = {
     fogFar: 350,
     skyColor: new THREE.Color(0x5599dd),
     temperatureCelsius: 22,
-    hdrPath: 'assets/hdr/day_1k.exr'
+    hdrPath: 'assets/hdr/day_1k.exr',
+    defaultEnvIntensity: 0.06
   },
   dusk: {
     id: 'dusk',
@@ -61,7 +64,8 @@ export const TimeOfDayPresets: Record<string, TimeOfDayPreset> = {
     fogFar: 220,
     skyColor: new THREE.Color(0x332222),
     temperatureCelsius: 18,
-    hdrPath: 'assets/hdr/dusk_1k.exr'
+    hdrPath: 'assets/hdr/dusk_1k.exr',
+    defaultEnvIntensity: 0.06
   },
   night: {
     id: 'night',
@@ -77,6 +81,7 @@ export const TimeOfDayPresets: Record<string, TimeOfDayPreset> = {
     skyColor: new THREE.Color(0x050510),
     temperatureCelsius: 10,
     hdrPath: 'assets/hdr/night_1k.exr',
-    hdrVerticalOffset: 0.15
+    hdrVerticalOffset: 0.15,
+    defaultEnvIntensity: 0.04
   }
 }

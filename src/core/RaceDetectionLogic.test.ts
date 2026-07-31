@@ -1,24 +1,5 @@
 import { describe, it, expect } from 'vitest'
-
-interface RaceState {
-  wallHits: number
-  wallHitCooldown: number
-  lastSpeed: number
-}
-
-function detectWallHit(state: RaceState, currentSpeed: number): RaceState {
-  const speedDelta = state.lastSpeed - currentSpeed
-  let wallHits = state.wallHits
-  let wallHitCooldown = state.wallHitCooldown
-
-  if (wallHitCooldown <= 0 && state.lastSpeed > 5 && speedDelta > 20) {
-    wallHits++
-    wallHitCooldown = 0.5
-  }
-  wallHitCooldown = Math.max(0, wallHitCooldown - 1 / 60)
-
-  return { wallHits, wallHitCooldown, lastSpeed: currentSpeed }
-}
+import { WallHitTracker } from '../racing/WallHitTracker'
 
 function getCountdownDisplay(timer: number): { step: number; display: string | number; transition: boolean } {
   const stepDuration = 1.0
@@ -36,41 +17,42 @@ function getCountdownDisplay(timer: number): { step: number; display: string | n
 
 describe('Race Detection Logic (10-2-UNIT-04)', () => {
   describe('wall hit detection', () => {
-    it('triggers when lastSpeed=30, speedDelta=25, cooldown=0', () => {
-      const state: RaceState = { wallHits: 0, wallHitCooldown: 0, lastSpeed: 30 }
-      const result = detectWallHit(state, 5)
-
-      expect(result.wallHits).toBe(1)
-      expect(result.wallHitCooldown).toBeCloseTo(0.5 - 1 / 60, 4)
+    it('hard braking without a barrier collision does NOT count as a wall hit', () => {
+      const tracker = new WallHitTracker()
+      const result = tracker.registerSpeedDrop(30, 5)
+      expect(result).toBe(false)
+      expect(tracker.wallHits).toBe(0)
     })
 
-    it('cooldown blocks re-detection at cd=0.3', () => {
-      const state: RaceState = { wallHits: 1, wallHitCooldown: 0.3, lastSpeed: 30 }
-      const result = detectWallHit(state, 5)
-
-      expect(result.wallHits).toBe(1)
-      expect(result.wallHitCooldown).toBeCloseTo(0.3 - 1 / 60, 4)
+    it('driving onto grass (speed change, no collision) does NOT count as a wall hit', () => {
+      const tracker = new WallHitTracker()
+      const result = tracker.registerSpeedDrop(60, 30)
+      expect(result).toBe(false)
+      expect(tracker.wallHits).toBe(0)
     })
 
-    it('cooldown decays by 1/60 per frame', () => {
-      const state: RaceState = { wallHits: 0, wallHitCooldown: 0.5, lastSpeed: 10 }
-      const result = detectWallHit(state, 10)
-
-      expect(result.wallHitCooldown).toBeCloseTo(0.5 - 1 / 60, 4)
+    it('a barrier collision event increments wall hits', () => {
+      const tracker = new WallHitTracker()
+      const result = tracker.registerCollision(101, 201, true, 101, new Set([201]))
+      expect(result).toBe(true)
+      expect(tracker.wallHits).toBe(1)
     })
 
-    it('does not trigger when lastSpeed <= 5', () => {
-      const state: RaceState = { wallHits: 0, wallHitCooldown: 0, lastSpeed: 4 }
-      const result = detectWallHit(state, 0)
-
-      expect(result.wallHits).toBe(0)
+    it('cooldown blocks re-detection within 0.5s', () => {
+      const tracker = new WallHitTracker(0.5)
+      tracker.registerCollision(101, 201, true, 101, new Set([201]))
+      const second = tracker.registerCollision(101, 201, true, 101, new Set([201]))
+      expect(second).toBe(false)
+      expect(tracker.wallHits).toBe(1)
     })
 
-    it('does not trigger when speedDelta <= 20', () => {
-      const state: RaceState = { wallHits: 0, wallHitCooldown: 0, lastSpeed: 30 }
-      const result = detectWallHit(state, 11)
-
-      expect(result.wallHits).toBe(0)
+    it('cooldown decays over time and allows a hit after 0.5s', () => {
+      const tracker = new WallHitTracker(0.5)
+      tracker.registerCollision(101, 201, true, 101, new Set([201]))
+      tracker.update(0.5)
+      const second = tracker.registerCollision(101, 201, true, 101, new Set([201]))
+      expect(second).toBe(true)
+      expect(tracker.wallHits).toBe(2)
     })
   })
 

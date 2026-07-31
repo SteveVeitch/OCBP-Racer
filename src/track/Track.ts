@@ -52,8 +52,8 @@ export class Track {
     }
   }
 
-  build(scene: THREE.Scene, world: RAPIER.World): void {
-    this.builder.buildTrack(this.spline, scene, world, 200)
+  build(scene: THREE.Scene, world: RAPIER.World): RAPIER.RigidBody[] {
+    return this.builder.buildTrack(this.spline, scene, world, 200)
   }
 
   checkCheckpoints(carPosition: THREE.Vector3): { passedCheckpoint: number; lapComplete: boolean } {

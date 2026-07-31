@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { InputManager } from '../input/InputManager'
+import RAPIER, { EventQueue } from '@dimforge/rapier3d-compat'
 import { PhysicsWorld } from '../physics/PhysicsWorld'
 import { CarController } from '../physics/CarController'
 import { CameraController } from '../rendering/CameraController'
@@ -19,6 +20,7 @@ import { UIManager } from '../ui/UIManager'
 import { AudioManager } from '../audio/AudioManager'
 import { AIController } from '../ai/AIController'
 import { CARS, getCarById } from '../cars/CarConfigs'
+import { WallHitTracker, resolveColliderHandles } from '../racing/WallHitTracker'
 import { MiniMap } from '../rendering/MiniMap'
 import { addLeaderboardEntry } from '../ui/LeaderboardManager'
 
@@ -31,10 +33,7 @@ interface RaceData {
   position: number
   finished: boolean
   wrongWay: boolean
-  wallHits: number
   topSpeed: number
-  lastSpeed: number
-  wallHitCooldown: number
 }
 
 function log(msg: string): void {
@@ -73,6 +72,11 @@ export class Game {
   private selectedTrackId: string = TRACKS[0].id
 
   private streetLightRefs: THREE.Object3D[] = []
+  private barrierBodies: RAPIER.RigidBody[] = []
+  private barrierColliderHandles = new Set<number>()
+  private playerColliderHandle = -1
+  private wallHitTracker = new WallHitTracker()
+  private collisionEventQueue!: EventQueue
   private raceActive = false
 
   private raceData: RaceData = {
@@ -84,10 +88,7 @@ export class Game {
     position: 1,
     finished: false,
     wrongWay: false,
-    wallHits: 0,
-    topSpeed: 0,
-    lastSpeed: 0,
-    wallHitCooldown: 0
+    topSpeed: 0
   }
 
   private countdownTimer = 0
@@ -151,6 +152,7 @@ export class Game {
       log('Initializing physics (Rapier WASM)...')
       this.physics = new PhysicsWorld()
       await this.physics.init()
+      this.collisionEventQueue = new EventQueue(true)
       log('Physics initialized OK')
 
       log('Loading car models...')
@@ -165,7 +167,7 @@ export class Game {
       this.selectedTrackId = this.state.getSelectedTrack()
       const trackDef = getTrackById(this.selectedTrackId)
       this.track = new Track(trackDef)
-      this.track.build(this.scene, this.physics.getWorld())
+      this.barrierBodies = this.track.build(this.scene, this.physics.getWorld())
       log('Track built OK')
 
       log('Setting up environment...')
@@ -391,6 +393,12 @@ export class Game {
     if (this.environment) {
       this.environment.setShadowQuality(quality)
     }
+    if (this.weatherParticles) {
+      this.weatherParticles.setQuality(quality)
+    }
+    if (this.particles) {
+      this.particles.setQuality(quality)
+    }
   }
 
   private cleanupStreetLights(): void {
@@ -525,7 +533,7 @@ export class Game {
       this.track.cleanup(this.scene, this.physics.getWorld())
       this.environment.clearDecorations()
       this.track = new Track(trackDef)
-      this.track.build(this.scene, this.physics.getWorld())
+      this.barrierBodies = this.track.build(this.scene, this.physics.getWorld())
       this.addStreetLights()
       this.addTrackDecorations()
       this.applyEnvironment()
@@ -543,6 +551,10 @@ export class Game {
     this.car.setLookAt(startRot)
     this.car.resetPhysics()
     this.car.syncMesh()
+    const resolvedHandles = resolveColliderHandles(this.car.getBody(), this.barrierBodies)
+    this.playerColliderHandle = resolvedHandles.playerColliderHandle
+    this.barrierColliderHandles = resolvedHandles.barrierColliderHandles
+    this.wallHitTracker.reset()
     const weather = getTrackWeather(resolvedDef, this.state.getSettings().weatherOverride)
     const mods = combineModifiers(
       weather.gripMultiplier,
@@ -602,10 +614,7 @@ export class Game {
       position: 1,
       finished: false,
       wrongWay: false,
-      wallHits: 0,
-      topSpeed: 0,
-      lastSpeed: 0,
-      wallHitCooldown: 0
+      topSpeed: 0
     }
 
     this.countdownStep = -1
@@ -954,6 +963,7 @@ export class Game {
     let right = false
     let confirm = false
     let back = false
+    let pause = false
 
     if (gamepad) {
       const dpadUp = gamepad.buttons[12]?.pressed ?? false
@@ -966,8 +976,9 @@ export class Game {
       down = dpadDown || stickY > 0.5
       left = dpadLeft || stickX < -0.5
       right = dpadRight || stickX > 0.5
-      confirm = gamepad.buttons[0]?.pressed ?? false
-      back = gamepad.buttons[1]?.pressed ?? false
+      confirm = this.input.isGamepadActionPressed('confirm', gamepad)
+      back = this.input.isGamepadActionPressed('back', gamepad)
+      pause = this.input.isGamepadActionPressed('pause', gamepad)
     }
 
     const keys = this.input.getKeys()
@@ -978,6 +989,7 @@ export class Game {
     if (keys.has('ArrowRight') || bindings.steerRight.some(k => keys.has(k))) right = true
     if (bindings.confirm.some(k => keys.has(k))) confirm = true
     if (bindings.back.some(k => keys.has(k))) back = true
+    if (bindings.pause.some(k => keys.has(k))) pause = true
 
     if (this.menuStickNavCooldown > 0) {
       this.menuStickNavCooldown -= this.lastFrameDt
@@ -1034,6 +1046,7 @@ export class Game {
         const prev = this.state.getPrevious()
         if (prev === 'PAUSED' || prev === 'RACING' || prev === 'COUNTDOWN') {
           this.state.transition('PAUSED')
+          this.pausePressed = true
         } else {
           this.state.transition('MENU')
         }
@@ -1044,7 +1057,9 @@ export class Game {
       } else if (currentState === 'CAR_SELECT' || currentState === 'TRACK_SELECT' || currentState === 'LEADERBOARD') {
         this.state.transition('MENU')
       } else if (currentState === 'PAUSED') {
-        this.resumeRace()
+        if (!pause) {
+          this.resumeRace()
+        }
       }
       this.clearMenuFocus()
     }
@@ -1103,7 +1118,15 @@ export class Game {
       ai.getCar().update(dt, aiInput)
     })
 
-    this.physics.step(dt)
+    this.physics.step(dt, this.collisionEventQueue)
+
+    if (!this.isDemo && this.barrierColliderHandles.size > 0) {
+      this.collisionEventQueue.drainCollisionEvents((handle1, handle2, started) => {
+        if (this.wallHitTracker.registerCollision(handle1, handle2, started, this.playerColliderHandle, this.barrierColliderHandles)) {
+          this.audio.playCollision()
+        }
+      })
+    }
   }
 
   private updateRaceLogic(): void {
@@ -1120,14 +1143,7 @@ export class Game {
       this.raceData.topSpeed = currentSpeed
     }
 
-    const speedDelta = this.raceData.lastSpeed - currentSpeed
-    if (this.raceData.wallHitCooldown <= 0 && this.raceData.lastSpeed > 5 && speedDelta > 20) {
-      this.raceData.wallHits++
-      this.raceData.wallHitCooldown = 0.5
-      this.audio.playCollision()
-    }
-    this.raceData.wallHitCooldown = Math.max(0, this.raceData.wallHitCooldown - 1 / 60)
-    this.raceData.lastSpeed = currentSpeed
+    this.wallHitTracker.update(this.lastFrameDt)
 
     const result = this.track.checkCheckpoints(carPos)
     if (result.lapComplete) {
@@ -1172,22 +1188,7 @@ export class Game {
 
   private getClosestTrackT(position: THREE.Vector3): number {
     const spline = this.track.getSpline()
-    let closestT = 0
-    let closestDist = Infinity
-
-    for (let i = 0; i < 50; i++) {
-      const t = i / 50
-      const point = spline.getPoint(t)
-      const dx = position.x - point.x
-      const dz = position.z - point.z
-      const dist = dx * dx + dz * dz
-      if (dist < closestDist) {
-        closestDist = dist
-        closestT = t
-      }
-    }
-
-    return closestT
+    return spline.getClosestT(position)
   }
 
   private finishRace(): void {
@@ -1211,7 +1212,7 @@ export class Game {
       totalTime: this.raceData.totalTime,
       bestLapTime: this.raceData.bestLapTime,
       lapTimes: this.raceData.lapTimes,
-      wallHits: this.raceData.wallHits,
+      wallHits: this.wallHitTracker.wallHits,
       topSpeed: this.raceData.topSpeed,
       carId,
       trackId
@@ -1224,7 +1225,7 @@ export class Game {
       trackId,
       totalTime: this.raceData.totalTime,
       bestLapTime: this.raceData.bestLapTime,
-      wallHits: this.raceData.wallHits,
+      wallHits: this.wallHitTracker.wallHits,
       topSpeed: this.raceData.topSpeed,
       date: new Date().toISOString()
     })
@@ -1455,7 +1456,7 @@ export class Game {
       this.track.cleanup(this.scene, this.physics.getWorld())
       this.environment.clearDecorations()
       this.track = new Track(trackDef)
-      this.track.build(this.scene, this.physics.getWorld())
+      this.barrierBodies = this.track.build(this.scene, this.physics.getWorld())
       this.addStreetLights()
       this.addTrackDecorations()
     }

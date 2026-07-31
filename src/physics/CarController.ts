@@ -109,7 +109,6 @@ export class CarController {
   private currentGear = 0
   private engineRPM = 800
   private shiftTimer = 0
-  private _gearLogTimer = 0
 
   constructor(body: RAPIER.RigidBody, mesh: THREE.Group, config?: Partial<CarConfig>) {
     this.body = body
@@ -223,18 +222,11 @@ export class CarController {
 
     this.shiftTimer = Math.max(0, this.shiftTimer - dt)
 
-    this._gearLogTimer += dt
-    if (this._gearLogTimer > 0.5) {
-      this._gearLogTimer = 0
-      console.warn(`[GEAR] gear=${this.currentGear + 1}/${this.gearRatios.length} rpm=${Math.round(this.engineRPM)} speed=${Math.round(this._cachedHorizontalSpeed * 3.6)} km/h`)
-    }
-
     if (this.shiftTimer > 0) return
 
     if (this.engineRPM > this.shiftUpRPM && this.currentGear < this.gearRatios.length - 1) {
       this.currentGear++
       this.shiftTimer = SHIFT_TIME
-      console.warn(`[GEAR] UP → ${this.currentGear + 1} @ ${Math.round(this.engineRPM)} RPM, speed=${Math.round(this._cachedHorizontalSpeed * 3.6)} km/h`)
       return
     }
 
@@ -245,7 +237,6 @@ export class CarController {
         if (potentialRPM < this.redlineRPM * 1.02) {
           this.currentGear--
           this.shiftTimer = SHIFT_TIME
-          console.warn(`[GEAR] DOWN → ${this.currentGear + 1} @ ${Math.round(this.engineRPM)} RPM`)
         }
       }
     }

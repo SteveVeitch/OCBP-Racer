@@ -196,7 +196,7 @@ export class TrackBuilder {
     scene: THREE.Scene,
     world: RAPIER.World,
     divisions: number = 200
-  ): void {
+  ): RAPIER.RigidBody[] {
     const roadMesh = this.createRoadMesh(spline, divisions)
     scene.add(roadMesh)
     this.sceneMeshes.push(roadMesh)
@@ -212,7 +212,8 @@ export class TrackBuilder {
       this.sceneMeshes.push(mesh)
     }
 
-    this.createBarrierCollision(spline, world, divisions)
+    const barrierBodies = this.createBarrierCollision(spline, world, divisions)
+    return barrierBodies
   }
 
   getRoadMaterial(): THREE.MeshStandardMaterial | null {
@@ -321,14 +322,16 @@ export class TrackBuilder {
     spline: SplinePath,
     world: RAPIER.World,
     divisions: number
-  ): void {
+  ): RAPIER.RigidBody[] {
     const halfWidth = this.config.roadWidth / 2 + this.config.barrierOffset
     const barrierDivisions = divisions * 4
+    const barrierBodies: RAPIER.RigidBody[] = []
 
     for (const side of [-1, 1]) {
       const bodyDesc = RAPIER.RigidBodyDesc.fixed()
       const body = world.createRigidBody(bodyDesc)
       this.rigidBodies.push(body)
+      barrierBodies.push(body)
 
       let prevPoint: THREE.Vector3 | null = null
 
@@ -355,11 +358,13 @@ export class TrackBuilder {
           colliderDesc.setTranslation(_scratchVec3.x, _scratchVec3.y + 0.5, _scratchVec3.z)
           _scratchQuat.setFromAxisAngle(_axisY, angle)
           colliderDesc.setRotation(_scratchQuat)
+          colliderDesc.setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS)
           world.createCollider(colliderDesc, body)
         }
 
         prevPoint = _scratchVec.clone()
       }
     }
+    return barrierBodies
   }
 }

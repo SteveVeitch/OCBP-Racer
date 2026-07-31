@@ -218,11 +218,22 @@ export class EnvironmentManager {
   private sharedDodecahedronGeom4: THREE.DodecahedronGeometry | null = null
   private sharedDodecahedronGeom6: THREE.DodecahedronGeometry | null = null
   private geomCache = new Map<string, THREE.BufferGeometry>()
+  private geomCacheKeys: string[] = []
+  private readonly MAX_GEOM_CACHE = 100
 
   private getOrCreateGeom<T extends THREE.BufferGeometry>(key: string, factory: () => T): T {
     if (this.geomCache.has(key)) return this.geomCache.get(key) as T
+    if (this.geomCache.size >= this.MAX_GEOM_CACHE) {
+      const oldest = this.geomCacheKeys.shift()
+      if (oldest) {
+        const oldGeom = this.geomCache.get(oldest)
+        if (oldGeom) oldGeom.dispose()
+        this.geomCache.delete(oldest)
+      }
+    }
     const geom = factory()
     this.geomCache.set(key, geom)
+    this.geomCacheKeys.push(key)
     return geom
   }
 
@@ -460,6 +471,7 @@ export class EnvironmentManager {
       geom.dispose()
     }
     this.geomCache.clear()
+    this.geomCacheKeys = []
   }
 
   addDecorations(terrain: TerrainType, roadCenter: THREE.Vector3, roadRadius: number): void {

@@ -95,13 +95,18 @@ export class AudioManager {
   }
 
   private stopEngineSources(): void {
-    try { this.enginePrimaryOsc?.stop() } catch { /* already stopped */ }
-    try { this.engineSecondaryOsc?.stop() } catch { /* already stopped */ }
+    try { this.enginePrimaryOsc?.stop(); this.enginePrimaryOsc?.disconnect() } catch { }
+    try { this.engineSecondaryOsc?.stop(); this.engineSecondaryOsc?.disconnect() } catch { }
+    try { this.enginePrimaryGain?.disconnect() } catch { }
+    try { this.engineSecondaryGain?.disconnect() } catch { }
+    try { this.engineGain?.disconnect() } catch { }
+    try { this.engineFilter?.disconnect() } catch { }
     this.enginePrimaryOsc = null
     this.engineSecondaryOsc = null
     this.enginePrimaryGain = null
     this.engineSecondaryGain = null
     this.engineGain = null
+    this.engineFilter = null
   }
 
   private initTurboWhistle(): void {
@@ -137,20 +142,25 @@ export class AudioManager {
   }
 
   private stopTurboWhistle(): void {
-    try { this.turboWhistleOsc?.stop() } catch { /* already stopped */ }
-    try { this.turboWhistleLfo?.stop() } catch { /* already stopped */ }
+    try { this.turboWhistleOsc?.stop(); this.turboWhistleOsc?.disconnect() } catch { }
+    try { this.turboWhistleLfo?.stop(); this.turboWhistleLfo?.disconnect() } catch { }
+    try { this.turboWhistleLfoGain?.disconnect() } catch { }
+    try { this.turboWhistleGain?.disconnect() } catch { }
     this.turboWhistleOsc = null
     this.turboWhistleLfo = null
     this.turboWhistleLfoGain = null
+    this.turboWhistleGain = null
   }
 
   private initTireScreech(): void {
     if (!this.ctx || !this.masterGain) return
 
     if (this.screechSource) {
-      try { this.screechSource.stop() } catch { /* already stopped */ }
+      try { this.screechSource.stop(); this.screechSource.disconnect() } catch { }
       this.screechSource = null
     }
+    try { this.screechFilter?.disconnect() } catch { }
+    try { this.screechGain?.disconnect() } catch { }
 
     const bufferSize = this.ctx.sampleRate * 2
     const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)
@@ -180,9 +190,11 @@ export class AudioManager {
     if (!this.ctx || !this.masterGain) return
 
     if (this.windSource) {
-      try { this.windSource.stop() } catch { /* already stopped */ }
+      try { this.windSource.stop(); this.windSource.disconnect() } catch { }
       this.windSource = null
     }
+    try { this.windFilter?.disconnect() } catch { }
+    try { this.windGain?.disconnect() } catch { }
 
     const bufferSize = this.ctx.sampleRate * 2
     const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate)

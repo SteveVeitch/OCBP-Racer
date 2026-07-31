@@ -435,19 +435,7 @@ export class AIController {
 
   private teleportToSpline(): void {
     const carPos = this.car.getPosition()
-    let closestT = 0
-    let closestDist = Infinity
-    for (let i = 0; i < 50; i++) {
-      const t = i / 50
-      const point = this.spline.getPoint(t)
-      const dx = carPos.x - point.x
-      const dz = carPos.z - point.z
-      const dist = dx * dx + dz * dz
-      if (dist < closestDist) {
-        closestDist = dist
-        closestT = t
-      }
-    }
+    const closestT = this.spline.getClosestT(carPos)
     const point = this.spline.getPoint(closestT)
     this.car.setPosition(new THREE.Vector3(point.x, 0.5, point.z))
 

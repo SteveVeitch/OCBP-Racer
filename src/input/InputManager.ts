@@ -43,7 +43,7 @@ export const DEFAULT_KEY_BINDINGS: KeyBindings = {
   steerRight: ['KeyD', 'ArrowRight'],
   pause: ['Escape'],
   confirm: ['Enter', 'Space'],
-  back: ['Escape'],
+  back: ['Escape', 'Backspace'],
   cameraSwitch: ['KeyC']
 }
 
@@ -65,7 +65,15 @@ function loadBindings(): KeyBindings {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      return { ...DEFAULT_KEY_BINDINGS, ...JSON.parse(raw) }
+      const stored = JSON.parse(raw) as Partial<KeyBindings>
+      const result: KeyBindings = { ...DEFAULT_KEY_BINDINGS, ...stored }
+      if (Array.isArray(result.back) && !result.back.includes('Escape')) {
+        const isLegacyDefault = result.back.length === 1 && result.back[0] === 'Backspace'
+        if (isLegacyDefault) {
+          result.back = [...DEFAULT_KEY_BINDINGS.back]
+        }
+      }
+      return result
     }
   } catch { /* ignore */ }
   return { ...DEFAULT_KEY_BINDINGS }
@@ -183,7 +191,12 @@ export class InputManager {
   }
 
   setSteerSensitivity(sensitivity: number): void {
-    this.STEER_EXPONENT = 1.0 + (1 - Math.max(0, Math.min(1, sensitivity))) * 1.0
+    // Map 0-2 range to exponent 2.0-0.8
+    // 0 = very steep (less sensitive at low input)
+    // 1 = default (1.4, constructor default)
+    // 2 = near-linear (more sensitive at low input)
+    const clamped = Math.max(0, Math.min(2, sensitivity))
+    this.STEER_EXPONENT = 2.0 - clamped * 0.6
   }
 
   getState(): InputState {
@@ -204,6 +217,10 @@ export class InputManager {
       }
     }
     return kbState
+  }
+
+  isGamepadActionPressed(action: GamepadBindingAction, gamepad: Gamepad): boolean {
+    return this.readGamepadButton(gamepad, this.gamepadBindings[action])
   }
 
   isAnyKeyPressed(): boolean {

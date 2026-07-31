@@ -17,6 +17,8 @@ import { combineModifiers } from './environment/EnvironmentModifiers'
 import { addLeaderboardEntry, getTrackLeaderboard, getOverallLeaderboard, clearLeaderboard } from './ui/LeaderboardManager'
 import { HUDGauges } from './ui/HUDGauges'
 import { EnvironmentManager } from './environment/EnvironmentManager'
+import { EventQueue } from '@dimforge/rapier3d-compat'
+import { WallHitTracker, resolveColliderHandles } from './racing/WallHitTracker'
 
 declare global {
   interface Window {
@@ -873,32 +875,56 @@ export async function runTestHarness(): Promise<void> {
       assert(r!.points === POINTS_TABLE[pos - 1], `Position ${pos}: expected ${POINTS_TABLE[pos - 1]} points, got ${r!.points}`)
     }
   })
-  test('Wall hits tracked in simulation', async () => {
+  await testAsync('Wall hits tracked in simulation', async () => {
     const pw = new PhysicsWorld()
     await pw.init()
-    const scene = new THREE.Scene()
-    const track = new Track(TRACKS[0])
-    track.build(scene, pw.getWorld())
-    const factory = new CarFactory(pw.getWorld())
-    const car = factory.createCar(CARS[0], scene)
-    const startPos = track.getStartPosition(0)
-    car.setPosition(new THREE.Vector3(startPos.x, 0.5, startPos.z))
-    car.setLookAt(track.getStartRotation())
+    const eventQueue = new EventQueue(true)
+    const wallHitTracker = new WallHitTracker()
+    const input = { throttle: 1, brake: 0, steer: 0, pause: false, confirm: false, back: false, cameraSwitch: false }
+    try {
+      const scene = new THREE.Scene()
+      const track = new Track(TRACKS[0])
+      const barrierBodies = track.build(scene, pw.getWorld())
+      const factory = new CarFactory(pw.getWorld())
+      const car = factory.createCar(CARS[0], scene)
 
-    let wallHits = 0
-    let lastSpeed = 0
-    for (let i = 0; i < 600; i++) {
-      car.update(1 / 60, { throttle: 1, brake: 0, steer: (i % 60 < 30 ? 1 : -1), pause: false, confirm: false, back: false, cameraSwitch: false })
-      pw.step(1 / 60)
-      const speed = car.getSpeed()
-      const delta = lastSpeed - speed
-      if (lastSpeed > 5 && delta > 15) wallHits++
-      lastSpeed = speed
+      const { playerColliderHandle, barrierColliderHandles } = resolveColliderHandles(car.getBody(), barrierBodies)
+
+      const barrierPos = barrierBodies[0].collider(0).translation()
+      const center = track.getSpline().getPoint(0)
+      const dir = new THREE.Vector3(center.x - barrierPos.x, 0, center.z - barrierPos.z).normalize()
+      car.setPosition(new THREE.Vector3(barrierPos.x, 0.5, barrierPos.z).addScaledVector(dir, 3.5))
+      car.setLookAt(Math.atan2(-dir.x, -dir.z))
+
+      for (let i = 0; i < 90; i++) {
+        car.update(1 / 60, input)
+        pw.step(1 / 60, eventQueue)
+        eventQueue.drainCollisionEvents((handle1, handle2, started) => {
+          wallHitTracker.registerCollision(handle1, handle2, started, playerColliderHandle, barrierColliderHandles)
+        })
+        wallHitTracker.update(1 / 60)
+      }
+
+      assert(wallHitTracker.wallHits === 1, `Expected exactly 1 distinct impact from one scripted collision, got ${wallHitTracker.wallHits}`)
+
+      wallHitTracker.reset()
+      const startPos = track.getStartPosition(0)
+      car.setPosition(new THREE.Vector3(startPos.x, 0.5, startPos.z))
+      car.setLookAt(track.getStartRotation())
+      for (let i = 0; i < 60; i++) {
+        car.update(1 / 60, input)
+        pw.step(1 / 60, eventQueue)
+        eventQueue.drainCollisionEvents((handle1, handle2, started) => {
+          wallHitTracker.registerCollision(handle1, handle2, started, playerColliderHandle, barrierColliderHandles)
+        })
+        wallHitTracker.update(1 / 60)
+      }
+
+      assert(wallHitTracker.wallHits === 0, `Expected 0 wall hits while driving straight on the road, got ${wallHitTracker.wallHits}`)
+    } finally {
+      eventQueue.free()
+      pw.dispose()
     }
-
-    assert(typeof wallHits === 'number', 'wallHitCount not a number')
-    assert(wallHits >= 0, `Wall hits should be >= 0: ${wallHits}`)
-    pw.dispose()
   })
 
   // ── Phase 17: Rebindable Controls ──

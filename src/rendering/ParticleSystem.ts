@@ -18,6 +18,7 @@ export class ParticleSystem {
   private readonly POOL_SIZE = 30
   private readonly MAX_POSITIONS = 24
   private nextIndex = 0
+  private quality: 'low' | 'medium' | 'high' = 'high'
 
   constructor(scene: THREE.Scene) {
     this.scene = scene
@@ -50,8 +51,13 @@ export class ParticleSystem {
     }
   }
 
+  setQuality(quality: 'low' | 'medium' | 'high'): void {
+    this.quality = quality
+  }
+
   emitTireSmoke(position: THREE.Vector3, intensity: number): void {
     if (intensity < 0.1) return
+    if (this.quality === 'low') return
 
     const p = this.pool[this.nextIndex]
     this.nextIndex = (this.nextIndex + 1) % this.POOL_SIZE

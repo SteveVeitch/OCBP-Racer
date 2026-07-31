@@ -44,6 +44,10 @@ describe('InputManager', () => {
       expect(DEFAULT_KEY_BINDINGS.pause).toContain('Escape')
     })
 
+    it('back default includes Escape for menu back navigation', () => {
+      expect(DEFAULT_KEY_BINDINGS.back).toContain('Escape')
+    })
+
     it('confirm uses Enter and Space', () => {
       expect(DEFAULT_KEY_BINDINGS.confirm).toContain('Enter')
       expect(DEFAULT_KEY_BINDINGS.confirm).toContain('Space')

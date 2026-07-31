@@ -366,6 +366,7 @@ export class CarFactory {
 
     const colliderDesc = RAPIER.ColliderDesc.cuboid(1, 0.5, 2)
     colliderDesc.setFriction(0.8)
+    colliderDesc.setActiveEvents(RAPIER.ActiveEvents.COLLISION_EVENTS)
     this.world.createCollider(colliderDesc, body)
 
     return body

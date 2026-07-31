@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import RAPIER from '@dimforge/rapier3d-compat'
+import RAPIER, { EventQueue } from '@dimforge/rapier3d-compat'
 import { CarController } from './CarController'
 import { CarFactory } from '../cars/CarFactory'
 import { CarDefinition, CARS } from '../cars/CarConfigs'
@@ -33,9 +33,9 @@ export class PhysicsWorld {
     return this.carFactory.createCar(definition, scene)
   }
 
-  step(_dt: number): void {
+  step(_dt: number, eventQueue?: EventQueue): void {
     if (this.world) {
-      this.world.step()
+      this.world.step(eventQueue)
     }
   }
 

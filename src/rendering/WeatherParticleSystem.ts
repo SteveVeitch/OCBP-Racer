@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { computeDropCount } from './dropCount'
 
-const MAX_DROPS = 3000
+const MAX_DROPS_HIGH = 3000
 const DROP_SPEED = 25
 const DROP_AREA = 80
 const DROP_HEIGHT = 30
@@ -12,18 +13,25 @@ export class WeatherParticleSystem {
   private velocities: Float32Array
   private count = 0
   private active = false
+  private intensity = 0
+  private quality: 'low' | 'medium' | 'high' = 'high'
 
   constructor(scene: THREE.Scene) {
     this.scene = scene
-    this.velocities = new Float32Array(MAX_DROPS * 3)
+    this.velocities = new Float32Array(MAX_DROPS_HIGH * 3)
     this.initMesh()
+  }
+
+  setQuality(quality: 'low' | 'medium' | 'high'): void {
+    this.quality = quality
+    this.recomputeCount()
   }
 
   private initMesh(): void {
     this.mesh = new THREE.InstancedMesh(
       new THREE.CylinderGeometry(0.03, 0.03, 0.8, 4),
       new THREE.MeshBasicMaterial({ color: 0x9999cc, transparent: true, opacity: 0.4 }),
-      MAX_DROPS
+      MAX_DROPS_HIGH
     )
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     this.mesh.frustumCulled = false
@@ -32,7 +40,12 @@ export class WeatherParticleSystem {
   }
 
   setIntensity(intensity: number): void {
-    this.count = Math.floor(intensity * MAX_DROPS)
+    this.intensity = Math.max(0, Math.min(1, intensity))
+    this.recomputeCount()
+  }
+
+  private recomputeCount(): void {
+    this.count = computeDropCount(this.intensity, this.quality)
     this.active = this.count > 0
     this.mesh.count = this.active ? this.count : 0
 

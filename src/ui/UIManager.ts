@@ -105,7 +105,13 @@ export class UIManager {
   }
 
   private injectStyles(): void {
-    const style = document.createElement('style')
+    const existingId = 'ocbp-racer-styles'
+    const existing = document.getElementById(existingId)
+    if (existing) {
+      existing.textContent = ''
+    }
+    const style = existing || document.createElement('style')
+    style.id = existingId
     style.textContent = `
       @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&display=swap');
 
@@ -1673,6 +1679,7 @@ export class UIManager {
       ['steerLeft', 'steerLeft', 'Steer Left'],
       ['steerRight', 'steerRight', 'Steer Right'],
       ['pause', 'pause', 'Pause'],
+      ['back', 'back', 'Back'],
       ['cameraSwitch', 'cameraSwitch', 'Camera']
     ]
 

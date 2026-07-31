@@ -1,5 +1,5 @@
 # generated: 2026-07-20
-# last_updated: 2026-07-20
+# last_updated: 2026-07-31
 # project: OCBP Racer
 # project_key: NOKEY
 # tracking_system: file-system
@@ -24,7 +24,7 @@
 #   - done: Retrospective has been completed
 
 generated: 2026-07-20
-last_updated: 2026-07-30
+last_updated: 2026-07-31
 project: OCBP Racer
 project_key: NOKEY
 tracking_system: file-system
@@ -105,3 +105,5 @@ development_status:
   # Epic 12: Performance Tuning
   epic-12: in-progress
   12-1-diagnose-startup-hitch: done
+  12-7-adversarial-review-fixes: done
+  12-8-resolve-stale-wallhit-heuristic: done

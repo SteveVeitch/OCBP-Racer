@@ -31,3 +31,19 @@ location: src/test-harness.ts (Phase 16)
 reason: Stale speed-delta wall-hit heuristic (delta > 15 counts as a wall hit) remained in the diagnostic harness; not the shipped path (removed from Game.ts in 12-7), so low severity. RESOLVED 2026-07-31 by story 12-8: Phase 16 "Wall hits tracked in simulation" rewritten to use WallHitTracker + drainCollisionEvents (shipped path); heuristic block removed; asserts exactly 1 distinct impact.
 status: done 2026-07-31
 resolution: Resolved by story 12-8 — Phase 16 rewritten to use WallHitTracker + drainCollisionEvents; heuristic block removed; asserts exactly 1 distinct impact. Verified: npm test 243/243, npm run build clean, browser ?test harness 138/138.
+
+## Deferred from: code review of spec-12-9-fix-indianapolis-barrier (2026-08-01)
+
+### DW-5: TrackGeometry test re-derives builder constants instead of importing them
+
+origin: code review of spec-12-9-fix-indianapolis-barrier, 2026-08-01
+location: src/track/TrackGeometry.test.ts:6-11
+reason: ROAD_HALF_WIDTH, BARRIER_OFFSET, and BARRIER_DIVISIONS are hand-duplicated in the test ("matches TrackBuilder") instead of imported from a shared source. A future change to roadWidth/barrierOffset/divisions in TrackBuilder.ts would silently desync the regression test. Fixing requires either exporting constants from TrackBuilder.ts (spec marks it READ-ONLY) or creating a shared constants module - scope creep for a bug-fix story.
+status: open
+
+### DW-6: No dedicated road self-intersection / barrier-vs-barrier proximity test
+
+origin: code review of spec-12-9-fix-indianapolis-barrier, 2026-08-01
+location: src/track/TrackGeometry.test.ts
+reason: The stadium loop has a tight interior weave; the barrier-point-to-centerline test catches branch pinches by construction (documented design intent) but does not independently assert road-road overlap or opposing-barrier contact. Accepted as the documented approach for story 12-9.
+status: open

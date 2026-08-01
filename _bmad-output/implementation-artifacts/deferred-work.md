@@ -1,22 +1,30 @@
 # Deferred Work Ledger
 
-## Resolved
+### DW-1: DEMO transition missing from VALID_TRANSITIONS
 
-- [x] **DEMO transition missing from VALID_TRANSITIONS** (resolved 2026-07-25)
-  - Source: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
-  - Fix: Added `'DEMO'` to MENU's valid targets in `src/core/StateMachine.ts`
-  - Tests: Added MENU→DEMO and DEMO→MENU transition tests in `StateMachine.test.ts`
+origin: migrated from legacy ledger ("Resolved"), 2026-08-01
+location: src/core/StateMachine.ts:76 (also src/core/StateMachine.test.ts:144)
+reason: Filed against story 10-1-p0-critical-tests: MENU's VALID_TRANSITIONS did not list 'DEMO', so the attract-mode transition would be rejected. The bullet notes the fix was applied 2026-07-25 ('DEMO' added to MENU's valid targets in src/core/StateMachine.ts plus MENU→DEMO/DEMO→MENU tests), but the manifest's done flag is false, so triage must re-verify against the code before closing.
+status: open
 
-## Resolved
+### DW-2: transition() return value ignored by existing callers
 
-- [x] **transition() return value ignored by existing callers** (resolved 2026-07-30)
-  - Source: `_bmad-output/implementation-artifacts/stories/10-1-p0-critical-tests.md`
-  - Fix: Added `console.warn` inside `StateMachine.transition()` for both self-transition and invalid-transition failures — all ~100 callers now benefit from diagnostic logging without needing individual checks.
+origin: migrated from legacy ledger ("Resolved"), 2026-08-01
+location: src/core/StateMachine.ts:106
+reason: Filed against story 10-1-p0-critical-tests: callers ignored transition()'s boolean return, so self-transitions and invalid transitions failed silently. The bullet notes the fix was applied 2026-07-30 (console.warn added inside StateMachine.transition() for both self-transition and invalid-transition failures, benefiting ~100 callers), but the manifest's done flag is false, so triage must re-verify against the code before closing.
+status: open
 
-## Deferred from: code review of SPEC-12-1 (2026-07-30)
+### DW-3: Main bloom pass threshold 1.5 disables bloom
 
-- Main bloom pass threshold 1.5 disables bloom [Game.ts:300] — pre-existing issue, threshold should be 0.85 per spec. Not introduced by this story (was present in original `setupPostProcessing`).
+origin: migrated from legacy ledger ("Deferred from: code review of SPEC-12-1 (2026-07-30)"), 2026-08-01
+location: src/core/Game.ts:368
+reason: Pre-existing issue surfaced by code review of SPEC-12-1: main bloom pass threshold is set to 1.5, which disables bloom, while the spec requires 0.85. Not introduced by that story — was present in the original setupPostProcessing. Confirmed still present at src/core/Game.ts:368.
+status: open
 
-## Deferred from: code review of story 12-7 (2026-07-31)
+### DW-4: Stale speed-delta wall-hit heuristic remains in the test harness
 
-- [x] ~~Stale speed-delta wall-hit heuristic remains in the test harness [src/test-harness.ts:889-896] — `delta > 15` counts as a wall hit in the diagnostic harness. Not the shipped path (removed from Game.ts in 12-7), so low severity; left for a future harness cleanup.~~ **RESOLVED 2026-07-31** by story 12-8: Phase 16 "Wall hits tracked in simulation" rewritten to use `WallHitTracker` + `drainCollisionEvents` (shipped path); heuristic block removed; asserts exactly 1 distinct impact. Verified: `npm test` 243/243, `npm run build` clean, browser `?test` harness 138/138.
+origin: migrated from legacy ledger ("Deferred from: code review of story 12-7 (2026-07-31)"), 2026-08-01
+location: src/test-harness.ts (Phase 16)
+reason: Stale speed-delta wall-hit heuristic (delta > 15 counts as a wall hit) remained in the diagnostic harness; not the shipped path (removed from Game.ts in 12-7), so low severity. RESOLVED 2026-07-31 by story 12-8: Phase 16 "Wall hits tracked in simulation" rewritten to use WallHitTracker + drainCollisionEvents (shipped path); heuristic block removed; asserts exactly 1 distinct impact.
+status: done 2026-07-31
+resolution: Resolved by story 12-8 — Phase 16 rewritten to use WallHitTracker + drainCollisionEvents; heuristic block removed; asserts exactly 1 distinct impact. Verified: npm test 243/243, npm run build clean, browser ?test harness 138/138.

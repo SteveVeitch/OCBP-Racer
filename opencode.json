@@ -11,8 +11,8 @@
       "description": "OCBP Racer BMAD artifacts — planning, implementation, and test outputs"
     }
   },
-  "model": "ollama/qwen2.5-coder:7b",
-  "small_model": "ollama/qwen2.5-coder:7b",
+  "model": "opencode/big-pickle",
+  "small_model": "opencode/big-pickle",
   "provider": {
     "ollama": {
       "npm": "@ai-sdk/openai-compatible",

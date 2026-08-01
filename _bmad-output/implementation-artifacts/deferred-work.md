@@ -21,7 +21,8 @@ resolution: already resolved: transition() now emits console.warn for self-trans
 origin: migrated from legacy ledger ("Deferred from: code review of SPEC-12-1 (2026-07-30)"), 2026-08-01
 location: src/core/Game.ts:368
 reason: Pre-existing issue surfaced by code review of SPEC-12-1: main bloom pass threshold is set to 1.5, which disables bloom, while the spec requires 0.85. Not introduced by that story — was present in the original setupPostProcessing. Confirmed still present at src/core/Game.ts:368.
-status: open
+status: done 2026-08-01
+resolution: resolved by sweep bundle dw-main-bloom-threshold-fix
 
 ### DW-4: Stale speed-delta wall-hit heuristic remains in the test harness
 

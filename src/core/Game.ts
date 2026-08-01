@@ -44,6 +44,16 @@ function logError(msg: string, err?: unknown): void {
   console.error(`[Game] ${msg}`, err ?? '')
 }
 
+export const MAIN_BLOOM_THRESHOLD = 0.85
+
+export function createMainBloomPass(width: number, height: number): UnrealBloomPass {
+  return new UnrealBloomPass(new THREE.Vector2(width, height), 0.4, 0.5, MAIN_BLOOM_THRESHOLD)
+}
+
+export function mainBloomThresholdFor(quality: 'low' | 'medium' | 'high'): number {
+  return quality === 'low' ? 0 : MAIN_BLOOM_THRESHOLD
+}
+
 export class Game {
   private renderer!: THREE.WebGLRenderer
   private scene!: THREE.Scene
@@ -295,12 +305,7 @@ export class Game {
     const renderPass = new RenderPass(this.scene, this.camera)
     this.composer.addPass(renderPass)
 
-    this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.4,
-      0.5,
-      1.5
-    )
+    this.bloomPass = createMainBloomPass(window.innerWidth, window.innerHeight)
     this.composer.addPass(this.bloomPass)
     this.applyGraphicsQuality()
   }
@@ -365,7 +370,7 @@ export class Game {
         break
       case 'medium':
         this.bloomPass.strength = 0.35
-        this.bloomPass.threshold = 1.5
+        this.bloomPass.threshold = mainBloomThresholdFor(quality)
         this.bloomPass.enabled = true
         this.bloomPass.resolution.set(window.innerWidth / 2, window.innerHeight / 2)
         this.renderer.setPixelRatio(1)
@@ -378,7 +383,7 @@ export class Game {
         break
       case 'high':
         this.bloomPass.strength = 0.5
-        this.bloomPass.threshold = 1.5
+        this.bloomPass.threshold = mainBloomThresholdFor(quality)
         this.bloomPass.enabled = true
         this.bloomPass.resolution.set(window.innerWidth, window.innerHeight)
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))

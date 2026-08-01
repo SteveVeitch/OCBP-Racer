@@ -27,8 +27,11 @@
           "contextWindow": 65536,
           "toolCalling": "json",
           "config": {
-            "temperature": 0
-          }
+    "temperature": 0
+  },
+  "extra_body": {
+    "tool_choice": "auto"
+  }
         }
       }
     }

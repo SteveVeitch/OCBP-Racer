@@ -5,14 +5,16 @@
 origin: migrated from legacy ledger ("Resolved"), 2026-08-01
 location: src/core/StateMachine.ts:76 (also src/core/StateMachine.test.ts:144)
 reason: Filed against story 10-1-p0-critical-tests: MENU's VALID_TRANSITIONS did not list 'DEMO', so the attract-mode transition would be rejected. The bullet notes the fix was applied 2026-07-25 ('DEMO' added to MENU's valid targets in src/core/StateMachine.ts plus MENU→DEMO/DEMO→MENU tests), but the manifest's done flag is false, so triage must re-verify against the code before closing.
-status: open
+status: done 2026-08-01
+resolution: already resolved: MENU VALID_TRANSITIONS now lists 'DEMO' at src/core/StateMachine.ts:76 with DEMO->MENU at :85; MENU->DEMO and DEMO->MENU tests at src/core/StateMachine.test.ts:144-153; added by commit 4ca7755 (fix: resolve deferred work items from Epic 10).
 
 ### DW-2: transition() return value ignored by existing callers
 
 origin: migrated from legacy ledger ("Resolved"), 2026-08-01
 location: src/core/StateMachine.ts:106
 reason: Filed against story 10-1-p0-critical-tests: callers ignored transition()'s boolean return, so self-transitions and invalid transitions failed silently. The bullet notes the fix was applied 2026-07-30 (console.warn added inside StateMachine.transition() for both self-transition and invalid-transition failures, benefiting ~100 callers), but the manifest's done flag is false, so triage must re-verify against the code before closing.
-status: open
+status: done 2026-08-01
+resolution: already resolved: transition() now emits console.warn for self-transitions at src/core/StateMachine.ts:108 and invalid transitions at :113; added by commit dfac53b (chore: resolve deferred items, finalize Epic 11 tracks, clean build).
 
 ### DW-3: Main bloom pass threshold 1.5 disables bloom
 

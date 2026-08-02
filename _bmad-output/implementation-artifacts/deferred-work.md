@@ -40,6 +40,7 @@ origin: code review of spec-12-9-fix-indianapolis-barrier, 2026-08-01
 location: src/track/TrackGeometry.test.ts:6-11
 reason: ROAD_HALF_WIDTH, BARRIER_OFFSET, and BARRIER_DIVISIONS are hand-duplicated in the test ("matches TrackBuilder") instead of imported from a shared source. A future change to roadWidth/barrierOffset/divisions in TrackBuilder.ts would silently desync the regression test. Fixing requires either exporting constants from TrackBuilder.ts (spec marks it READ-ONLY) or creating a shared constants module - scope creep for a bug-fix story.
 status: open
+decision: 2026-08-02 Export constants from TrackBuilder (lift READ-ONLY) — Add exported ROAD_HALF_WIDTH, BARRIER_OFFSET, and BARRIER_DIVISIONS constants to src/track/TrackBuilder.ts derived from the existing DEFAULT_CONFIG and the divisions * 4 collision subdivision, and import them in src/track/TrackGeometry.test.ts so the regression test derives its geometry from the single source of truth. This is a non-behavioral, test-tightening change that requires renegotiating SPEC-12-9's READ-ONLY constraint on TrackBuilder.ts for this one export. Update the 12-9 story/spec READ-ONLY note to record the lifting decision, then run npm test to confirm the geometry suite stays green.
 
 ### DW-6: No dedicated road self-intersection / barrier-vs-barrier proximity test
 

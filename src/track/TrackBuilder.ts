@@ -18,6 +18,12 @@ const DEFAULT_CONFIG: TrackConfig = {
   barrierColor: 0x888888
 }
 
+export const ROAD_HALF_WIDTH = DEFAULT_CONFIG.roadWidth / 2
+export const BARRIER_OFFSET = DEFAULT_CONFIG.barrierOffset
+const TRACK_DIVISIONS = 200
+const BARRIER_DIVISION_FACTOR = 4
+export const BARRIER_DIVISIONS = TRACK_DIVISIONS * BARRIER_DIVISION_FACTOR
+
 const _scratchVec = new THREE.Vector3()
 const _scratchVec2 = new THREE.Vector3()
 const _scratchVec3 = new THREE.Vector3()
@@ -195,7 +201,7 @@ export class TrackBuilder {
     spline: SplinePath,
     scene: THREE.Scene,
     world: RAPIER.World,
-    divisions: number = 200
+    divisions: number = TRACK_DIVISIONS
   ): RAPIER.RigidBody[] {
     const roadMesh = this.createRoadMesh(spline, divisions)
     scene.add(roadMesh)
@@ -324,7 +330,7 @@ export class TrackBuilder {
     divisions: number
   ): RAPIER.RigidBody[] {
     const halfWidth = this.config.roadWidth / 2 + this.config.barrierOffset
-    const barrierDivisions = divisions * 4
+    const barrierDivisions = divisions * BARRIER_DIVISION_FACTOR
     const barrierBodies: RAPIER.RigidBody[] = []
 
     for (const side of [-1, 1]) {

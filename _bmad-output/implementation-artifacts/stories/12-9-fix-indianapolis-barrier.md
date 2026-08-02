@@ -111,7 +111,7 @@ Repeated hand-designed fixes that preserved the original oval-with-infield chara
 ### READ-ONLY files (do not modify)
 
 - `src/track/SplinePath.ts` — `getPoint(t)`, `getTangent(t)`, `getRightVector(t)`, `getClosestT(pos, samples)` used by the test. Closed curve, `tension 0.5`, `catmullrom`.
-- `src/track/TrackBuilder.ts` — barrier geometry/collision. Offset is `roadWidth/2 + barrierOffset = 6.5m` (`:205`, `:326`). Collision boxes are `cuboid(0.5, 0.5, length/2)` (`:357`), so the barrier envelope spans 6.0→7.0m from the centerline. The test's 6.0m threshold = "barrier box touches road edge".
+- `src/track/TrackBuilder.ts` — barrier geometry/collision. Offset is `roadWidth/2 + barrierOffset = 6.5m` (`:205`, `:326`). Collision boxes are `cuboid(0.5, 0.5, length/2)` (`:357`), so the barrier envelope spans 6.0→7.0m from the centerline. The test's 6.0m threshold = "barrier box touches road edge". LIFT 2026-08-02 (DW-5, effect: build): this file may gain value-identical constant exports ROAD_HALF_WIDTH / BARRIER_OFFSET / BARRIER_DIVISIONS used by TrackGeometry.test.ts; no behavioral change sanctioned.
 - `src/track/Track.ts` — track wrapper (start grid, checkpoints). No changes needed; verify nothing depends on specific control-point coordinates (e.g., grid placement uses `getPoint(0)` / tangent only).
 
 ### Key technical facts (verified)

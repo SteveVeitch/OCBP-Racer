@@ -1,11 +1,1 @@
-{
-  "DW-5": {
-    "answered_at": "2026-08-02",
-    "bundle_name": "",
-    "effect": "build",
-    "intent": "Add exported ROAD_HALF_WIDTH, BARRIER_OFFSET, and BARRIER_DIVISIONS constants to src/track/TrackBuilder.ts derived from the existing DEFAULT_CONFIG and the divisions * 4 collision subdivision, and import them in src/track/TrackGeometry.test.ts so the regression test derives its geometry from the single source of truth. This is a non-behavioral, test-tightening change that requires renegotiating SPEC-12-9's READ-ONLY constraint on TrackBuilder.ts for this one export. Update the 12-9 story/spec READ-ONLY note to record the lifting decision, then run npm test to confirm the geometry suite stays green.",
-    "key": "1",
-    "label": "Export constants from TrackBuilder (lift READ-ONLY)",
-    "resolution": ""
-  }
-}
+{}

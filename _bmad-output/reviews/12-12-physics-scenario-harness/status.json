@@ -1,0 +1,30 @@
+{
+  "story": "12-12-physics-scenario-harness",
+  "target": "uncommitted harness diff: scripts/physics-harness/*, src/track/TrackBuilder.ts (buildPhysicsOnly), package.json, tsconfig.json",
+  "spec": "_bmad-output/specs/spec-12-12-physics-scenario-harness/SPEC.md",
+  "reviewMode": "full",
+  "createdAt": "2026-08-09T00:00:00.000Z",
+  "layers": {
+    "blind": {
+      "status": "done",
+      "startedAt": "2026-08-09T09:50:00.000Z",
+      "finishedAt": "2026-08-09T10:07:01.290Z",
+      "findingsFile": "findings-blind.md",
+      "requestFile": "request-blind.md"
+    },
+    "edge": {
+      "status": "done",
+      "startedAt": "2026-08-09T08:15:00.000Z",
+      "finishedAt": "2026-08-09T08:26:38.000Z",
+      "findingsFile": "findings-edge.md",
+      "requestFile": "request-edge.md"
+    },
+    "acceptance": {
+      "status": "done",
+      "startedAt": "2026-08-09T09:20:00.000Z",
+      "finishedAt": "2026-08-09T09:40:00.000Z",
+      "findingsFile": "findings-acceptance.md",
+      "requestFile": "request-acceptance.md"
+    }
+  }
+}

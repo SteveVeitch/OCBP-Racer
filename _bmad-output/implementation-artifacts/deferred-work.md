@@ -32,6 +32,15 @@ reason: Stale speed-delta wall-hit heuristic (delta > 15 counts as a wall hit) r
 status: done 2026-07-31
 resolution: Resolved by story 12-8 — Phase 16 rewritten to use WallHitTracker + drainCollisionEvents; heuristic block removed; asserts exactly 1 distinct impact. Verified: npm test 243/243, npm run build clean, browser ?test harness 138/138.
 
+## Deferred from: code review of SPEC-12-12-physics-scenario-harness (2026-08-09)
+
+### DW-7: Shipped game does not run physics at 120 Hz
+
+origin: code review of SPEC-12-12-physics-scenario-harness, 2026-08-09
+location: src/physics/PhysicsWorld.ts:36-40
+reason: `step(_dt)` ignores its dt argument and nothing in src/ assigns `world.timestep`, so Rapier's default (1/60) governs the game solver while the harness forces 1/120. Impulse/force tuning validated at 120 Hz in the harness will behave differently when shipped at 60 Hz — the exact fidelity the gate is meant to protect. Fix belongs to story 12-11 (set `world.timestep = PHYSICS_TIMESTEP` in PhysicsWorld or honor dt). Harness README should note the dependency on that fix landing.
+status: deferred
+
 ## Deferred from: code review of spec-12-9-fix-indianapolis-barrier (2026-08-01)
 
 ### DW-5: TrackGeometry test re-derives builder constants instead of importing them

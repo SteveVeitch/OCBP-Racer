@@ -222,6 +222,18 @@ export class TrackBuilder {
     return barrierBodies
   }
 
+  /**
+   * Builds only the barrier colliders (no road mesh, no canvas textures, no DOM).
+   * Used by the headless physics harness for deterministic collision scenarios.
+   */
+  buildPhysicsOnly(
+    spline: SplinePath,
+    world: RAPIER.World,
+    divisions: number = TRACK_DIVISIONS
+  ): RAPIER.RigidBody[] {
+    return this.createBarrierCollision(spline, world, divisions)
+  }
+
   getRoadMaterial(): THREE.MeshStandardMaterial | null {
     if (this.sceneMeshes.length > 0) {
       const mat = this.sceneMeshes[0].material

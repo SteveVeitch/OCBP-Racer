@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { CarController, CarConfig, GearboxConfig } from './CarController'
+import { makeSimBody } from '../test-utils/makeSimBody'
 
 vi.mock('@dimforge/rapier3d-compat', () => ({ default: {} }))
 
@@ -278,6 +279,53 @@ describe('CarController (10-2-UNIT-01)', () => {
 
       car.update(1 / 60, makeInput())
       expect(car.getRPM()).toBeCloseTo(800, 0)
+    })
+  })
+
+  describe('physics rework (12-11-PHYS-01)', () => {
+    it('AC1 coast-down: decelerates >= 8 m/s over 2 s from 60 m/s with no input', () => {
+      const body = makeSimBody(0, 60)
+      const car = new CarController(body as any, makeMockMesh() as any)
+
+      for (let i = 0; i < 120; i++) {
+        car.update(1 / 60, makeInput())
+      }
+
+      const v = body.linvel()
+      const speed = Math.hypot(v.x, v.z)
+      expect(60 - speed).toBeGreaterThanOrEqual(8)
+    })
+
+    it('AC1 backward slide: brake stops a -15 m/s backward slide within 3 s', () => {
+      const body = makeSimBody(0, -15)
+      const car = new CarController(body as any, makeMockMesh() as any)
+
+      for (let i = 0; i < 180; i++) {
+        car.update(1 / 60, makeInput({ brake: 1 }))
+      }
+
+      expect(body.linvel().z).toBeGreaterThanOrEqual(-1)
+    })
+
+    it('AC2 backward braking: applies opposing impulse when forwardSpeed < -1 at any speed', () => {
+      const body = makeSimBody(0, -15)
+      const car = new CarController(body as any, makeMockMesh() as any)
+
+      car.update(1 / 60, makeInput({ brake: 1 }))
+
+      const opposing = body.applyImpulse.mock.calls.find((c: any) => c[0].z > 1000)
+      expect(opposing).toBeDefined()
+    })
+
+    it('AC3 grip tracks velocity: lateral velocity reduced >= 25% within 0.5 s at 30 m/s', () => {
+      const body = makeSimBody(3, 30)
+      const car = new CarController(body as any, makeMockMesh() as any)
+
+      for (let i = 0; i < 30; i++) {
+        car.update(1 / 60, makeInput())
+      }
+
+      expect(Math.abs(body.linvel().x)).toBeLessThanOrEqual(2.25)
     })
   })
 })

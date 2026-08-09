@@ -1,4 +1,12 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import * as THREE from 'three'
+import { CarController } from '../physics/CarController'
+import { AIController } from './AIController'
+import { Track } from '../track/Track'
+import { TRACKS } from '../track/TrackDefinitions'
+import { makeSimBody } from '../test-utils/makeSimBody'
+
+vi.mock('@dimforge/rapier3d-compat', () => ({ default: {} }))
 
 const DIFFICULTY_PROFILES = {
   easy: {
@@ -152,5 +160,63 @@ describe('AI Difficulty Profiles (10-2-UNIT-02)', () => {
     it('returns expert profile for "expert"', () => {
       expect(getProfile('expert')).toBe(DIFFICULTY_PROFILES.expert)
     })
+  })
+})
+
+describe('AIController wrong-way recovery (12-11-PHYS-02)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  function makeMockMesh() {
+    return {
+      position: { set: vi.fn() },
+      quaternion: { set: vi.fn() },
+      rotateZ: vi.fn(),
+      children: [],
+      userData: {},
+      traverse: vi.fn(),
+    }
+  }
+
+  it('AC4: backward-facing AI re-aligns (dot(forward, tangent) > 0.3) within 4 s', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+
+    const track = new Track(TRACKS[0])
+    const spline = track.getSpline()
+    const startPos = track.getStartPosition(0)
+    const startYaw = track.getStartRotation()
+
+    const body = makeSimBody(0, -25)
+    const car = new CarController(body as any, makeMockMesh() as any)
+    car.setPosition(startPos)
+    car.setLookAt(startYaw + Math.PI)
+    body._setVelocity(0, 0, -25)
+
+    const ai = new AIController(car, spline, 'normal', [car])
+
+    const fwd = new THREE.Vector3()
+    const dt = 1 / 60
+    let alignedAt = -1
+    let sustained = 0
+
+    for (let i = 0; i < 240; i++) {
+      const input = ai.update(dt)
+      car.update(dt, input)
+
+      fwd.set(0, 0, 1).applyQuaternion(car.getQuaternion()).setY(0).normalize()
+      const closestT = spline.getClosestT(car.getPosition(), 1000)
+      const alignment = fwd.dot(spline.getTangent(closestT))
+
+      if (alignment > 0.3) {
+        sustained++
+        if (alignedAt < 0 && sustained >= 15) alignedAt = i
+      } else {
+        sustained = 0
+      }
+    }
+
+    expect(alignedAt).toBeGreaterThanOrEqual(0)
+    expect(alignedAt * dt).toBeLessThanOrEqual(4)
   })
 })

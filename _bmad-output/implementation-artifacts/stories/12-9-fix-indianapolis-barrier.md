@@ -99,7 +99,7 @@ Repeated hand-designed fixes that preserved the original oval-with-infield chara
 - [x] Verify no gameplay regression (AC 4)
   - [x] `npm test` — 251/251 passing
   - [x] `npm run build` — clean (tsc + vite)
-  - [ ] Optionally boot `npm run dev`, select Indianapolis, and drive the first ~10s of a lap to confirm the start area is clear (manual smoke test)
+  - [x] Manual smoke test — **CONFIRMED 2026-08-02: user completed a full lap on Indianapolis with no barrier collision (driven in `npm run dev`)**
 
 ## Dev Notes
 

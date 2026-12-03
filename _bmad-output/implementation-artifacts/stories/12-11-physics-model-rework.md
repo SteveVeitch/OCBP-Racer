@@ -1,5 +1,5 @@
 ---
-baseline_commit:
+baseline_commit: a3af44a
 ---
 
 # Story 12.11: Physics Model Rework — Ground Friction, Backward Braking, Velocity-Tracking Grip, AI Wrong-Way Recovery

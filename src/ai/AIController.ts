@@ -115,6 +115,14 @@ export class AIController {
     const carPos = this.car.getPosition()
     this.updateTargetT(carPos)
 
+    if (this.isWrongWay()) {
+      if (this.aiState !== 'RECOVERING') {
+        this.aiState = 'RECOVERING'
+        this.recoveryTimer = 0
+        this.recoveryThrottleCutTimer = 0
+      }
+    }
+
     switch (this.aiState) {
       case 'STARTING':
         return this.updateStarting(dt, carPos)
@@ -188,6 +196,10 @@ export class AIController {
     this.recoveryTimer += dt
     this.recoveryThrottleCutTimer = Math.max(0, this.recoveryThrottleCutTimer - dt)
 
+    if (this.isWrongWay()) {
+      return this.updateWrongWayRecovery(dt)
+    }
+
     if (this.recoveryTimer > this.profile.recoveryTimeout) {
       this.teleportToSpline()
       this.aiState = 'RACING'
@@ -219,6 +231,43 @@ export class AIController {
       steer,
       pause: false, confirm: false, back: false, cameraSwitch: false,
     }
+  }
+
+  private isWrongWay(): boolean {
+    const speed = this.car.getSpeed() / 3.6
+    if (speed < 5) return false
+    const tangent = this.spline.getTangent(this.currentT)
+    _forward.set(0, 0, 1).applyQuaternion(this.car.getQuaternion()).setY(0).normalize()
+    return _forward.dot(tangent) < -0.5
+  }
+
+  private updateWrongWayRecovery(_dt: number): InputState {
+    const speed = this.car.getSpeed() / 3.6
+    const tangent = this.spline.getTangent(this.currentT)
+    _forward.set(0, 0, 1).applyQuaternion(this.car.getQuaternion()).setY(0).normalize()
+
+    let dYaw = Math.atan2(tangent.x, tangent.z) - Math.atan2(_forward.x, _forward.z)
+    while (dYaw > Math.PI) dYaw -= 2 * Math.PI
+    while (dYaw < -Math.PI) dYaw += 2 * Math.PI
+
+    let steer: number
+    if (Math.abs(dYaw) > Math.PI / 3) {
+      steer = dYaw > 0 ? 1 : -1
+    } else {
+      steer = this.calculateSteer(this.car.getPosition())
+    }
+
+    let throttle = 0
+    let brake = 0
+    if (speed > 8) {
+      brake = 1
+    } else if (speed > 2) {
+      brake = 0.4
+    } else {
+      throttle = 0.7
+    }
+
+    return { throttle, brake, steer, pause: false, confirm: false, back: false, cameraSwitch: false }
   }
 
   private calculateSteer(carPos: THREE.Vector3): number {

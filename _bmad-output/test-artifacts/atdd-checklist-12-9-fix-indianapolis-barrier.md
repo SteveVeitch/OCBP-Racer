@@ -146,7 +146,7 @@ describe('Track geometry: barrier must not intrude into the road surface', () =>
 - [x] `npm test` full suite green — **251/251 tests across 20 files**
 - [x] `npm run build` clean (tsc + vite)
 - [x] Pre-existing out-of-scope violations remain console-reported, not fixed: `drag-strip:0.56`, `monaco:0.54`
-- [ ] Manual smoke test: boot `npm run dev`, select Indianapolis, drive first ~10s of a lap to confirm start area is clear (optional)
+- [x] Manual smoke test: boot `npm run dev`, select Indianapolis, drive first ~10s of a lap to confirm start area is clear (optional) — **CONFIRMED 2026-08-02: user completed a full lap on Indianapolis with no barrier collision**
 
 ## Green requirements (for dev-story)
 

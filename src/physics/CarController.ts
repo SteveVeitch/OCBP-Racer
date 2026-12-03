@@ -46,7 +46,6 @@ const DEFAULT_CONFIG: CarConfig = {
 const WHEEL_RADIUS = 0.32
 const ROLL_FACTOR = 0.03
 const MAX_ROLL_ANGLE = 5 * (Math.PI / 180)
-const GRIP_FORCE_FACTOR = 0.0015
 const GRIP_SPEED_SCALE = 0.015
 const HIGH_SPEED_STEER_FACTOR = 0.03
 const THROTTLE_RAMP_UP = 2.5
@@ -58,6 +57,10 @@ const MS_PER_KMH = 1 / 3.6
 const ENGINE_BRAKE_COEFF = 0.08
 const BRAKE_SPEED_FACTOR_SMOOTH = 10
 const SHIFT_TIME = 0.08
+const ROLL_RESIST_COEFF = 0.05
+const GRIP_ALIGN_RATE = 2.5
+const BACKWARD_BRAKE_SMOOTH = 5
+const BACKWARD_BRAKE_MIN = 0.5
 
 const _quat = new THREE.Quaternion()
 const _forward = new THREE.Vector3()
@@ -65,6 +68,7 @@ const _right = new THREE.Vector3()
 const _axisY = new THREE.Vector3(0, 1, 0)
 const _newQuat = new THREE.Quaternion()
 const _velDir = new THREE.Vector3()
+const _velLat = new THREE.Vector3()
 const _throttleDir = new THREE.Vector3()
 
 function safeNumber(v: number, fallback: number): number {
@@ -84,6 +88,7 @@ export class CarController {
   private roadHeight = 0
 
   private isReversing = false
+  private slidingBackward = false
 
   private wheelFL!: THREE.Object3D
   private wheelFR!: THREE.Object3D
@@ -203,8 +208,9 @@ export class CarController {
     this.applyThrottle(this.throttleLevel)
     this.applyBrake(input.brake, dt)
     this.applyDrag()
+    this.applyRollingResistance(dt)
     this.applyDownforce()
-    this.applyGripForce()
+    this.applyGripForce(dt)
     this.updateMesh(dt)
 
     const speedKmh = this._cachedHorizontalSpeed * 3.6
@@ -264,7 +270,7 @@ export class CarController {
     return 0
   }
 
-  private applyGripForce(): void {
+  private applyGripForce(dt: number): void {
     const speed = this._cachedHorizontalSpeed
     if (speed < 0.5) return
 
@@ -273,13 +279,29 @@ export class CarController {
 
     if (gripCoeff < 0.01) return
 
-    const sign = this.lateralVelocity > 0 ? -1 : 1
+    const velocity = this.body.linvel()
+    _velLat.set(
+      velocity.x - _forward.x * this._cachedForwardSpeed,
+      0,
+      velocity.z - _forward.z * this._cachedForwardSpeed
+    )
+    const latSpeed = _velLat.length()
+    if (latSpeed < 0.01) return
+
     const speedGripScale = 1 / (1 + speed * GRIP_SPEED_SCALE)
     const brakeGripReduction = 1.0 - (this.currentBrakeInput * BRAKE_UNDERSTEER_FACTOR)
-    const force = sign * gripCoeff * this.config.mass * GRIP_FORCE_FACTOR * speedGripScale * this.envModifiers.gripMultiplier * brakeGripReduction
+    const gripStrength =
+      (gripCoeff / this.config.peakGrip) *
+      speedGripScale *
+      this.envModifiers.gripMultiplier *
+      brakeGripReduction
+
+    const rate = GRIP_ALIGN_RATE * gripStrength
+    const dv = latSpeed * (1 - Math.exp(-rate * dt))
+    const impulse = (dv * this.config.mass) / latSpeed
 
     this.body.applyImpulse(
-      { x: _right.x * force, y: 0, z: _right.z * force },
+      { x: -_velLat.x * impulse, y: 0, z: -_velLat.z * impulse },
       true
     )
   }
@@ -364,6 +386,9 @@ export class CarController {
 
   private applyBrake(input: number, dt: number): void {
     this.currentBrakeInput = input
+    if (input <= 0) {
+      this.slidingBackward = false
+    }
     if (input <= 0 && this.throttleLevel < 0.01) {
       this.applyEngineBrake(dt)
     }
@@ -388,8 +413,30 @@ export class CarController {
       return
     }
 
+    if (this.slidingBackward ? forwardSpeed < 0 : forwardSpeed < -1.0) {
+      this.slidingBackward = true
+      const speedFactor = Math.max(Math.min(Math.abs(forwardSpeed) / BACKWARD_BRAKE_SMOOTH, 1), BACKWARD_BRAKE_MIN)
+      const force = input * (this.config.brakeForce * 140) * speedFactor * this.envModifiers.gripMultiplier * this.envModifiers.brakingMultiplier
+      const brakeImpulse = force * dt
+
+      const velocity = this.body.linvel()
+      const mag = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z)
+      if (mag > 0.01) {
+        this.body.applyImpulse(
+          { x: -(velocity.x / mag) * brakeImpulse, y: 0, z: -(velocity.z / mag) * brakeImpulse },
+          true
+        )
+      } else if (this.slidingBackward) {
+        this.body.applyImpulse(
+          { x: _forward.x * brakeImpulse, y: 0, z: _forward.z * brakeImpulse },
+          true
+        )
+      }
+      return
+    }
+
     const REVERSE_MAX = 8.94
-    if (speed < REVERSE_MAX && this.throttleLevel < 0.1) {
+    if (speed < REVERSE_MAX && this.throttleLevel < 0.1 && !this.slidingBackward) {
       const reverseForce = input * this.config.engineForce * 0.4
       this.body.applyImpulse(
         { x: -_forward.x * reverseForce, y: 0, z: -_forward.z * reverseForce },
@@ -437,6 +484,28 @@ export class CarController {
     const speed = this._cachedHorizontalSpeed
     const force = this.config.downforce * speed * speed * 0.0001
     this.body.applyImpulse({ x: 0, y: -force, z: 0 }, true)
+  }
+
+  private applyRollingResistance(dt: number): void {
+    const velocity = this.body.linvel()
+    const speed = this._cachedHorizontalSpeed
+
+    if (speed < 0.1) return
+    const throttleScale = 1 - this.throttleLevel
+    if (throttleScale <= 0.01) return
+
+    const mag = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z)
+    if (mag < 0.01) return
+
+    const force = ROLL_RESIST_COEFF * this.config.mass * speed * throttleScale
+    this.body.applyImpulse(
+      {
+        x: -(velocity.x / mag) * force * dt,
+        y: 0,
+        z: -(velocity.z / mag) * force * dt
+      },
+      true
+    )
   }
 
   private enforceGround(): void {

@@ -2,15 +2,13 @@
   "harness": "physics-harness",
   "seed": 1337,
   "total": 6,
-  "passed": 3,
-  "failed": 3,
+  "passed": 5,
+  "failed": 1,
   "summary": {
     "total": 6,
-    "passed": 3,
-    "failed": 3,
+    "passed": 5,
+    "failed": 1,
     "failedIds": [
-      "head-on-collision",
-      "wrong-way-ai",
       "full-ai-lap"
     ]
   },
@@ -23,9 +21,9 @@
       "steps": 240,
       "metrics": {
         "startSpeedKmh": 216,
-        "endSpeedKmh": 147.155,
-        "decelKmh": 68.845,
-        "minSpeedKmh": 147.256
+        "endSpeedKmh": 124.154,
+        "decelKmh": 91.846,
+        "minSpeedKmh": 124.282
       },
       "thresholds": {
         "decelKmh": {
@@ -40,14 +38,14 @@
     {
       "scenario": "head-on-collision",
       "track": "indianapolis",
-      "pass": false,
+      "pass": true,
       "duration": 6,
       "steps": 720,
       "metrics": {
-        "timeToRecoverS": 6,
-        "minForwardSpeedKmh": -33.031,
-        "brakingStartedS": 0.35,
-        "endForwardSpeedKmh": -30.42
+        "timeToRecoverS": 0.325,
+        "minForwardSpeedKmh": -3.542,
+        "brakingStartedS": 0.383,
+        "endForwardSpeedKmh": 0.063
       },
       "thresholds": {
         "timeToRecoverS": {
@@ -57,18 +55,7 @@
           "min": -3.6
         }
       },
-      "failures": [
-        {
-          "metric": "timeToRecoverS",
-          "actual": 6,
-          "threshold": "<= 3"
-        },
-        {
-          "metric": "minForwardSpeedKmh",
-          "actual": -33.030812955451694,
-          "threshold": ">= -3.6"
-        }
-      ]
+      "failures": []
     },
     {
       "scenario": "barrier-pin-escape",
@@ -78,8 +65,8 @@
       "steps": 720,
       "metrics": {
         "maxPinTimeS": 0,
-        "endSpeedKmh": 209.809,
-        "minSpeedKmh": 146.475
+        "endSpeedKmh": 203.455,
+        "minSpeedKmh": 122.388
       },
       "thresholds": {
         "maxPinTimeS": {
@@ -98,8 +85,8 @@
       "duration": 5,
       "steps": 600,
       "metrics": {
-        "maxLateralDeviationM": 5.053,
-        "maxForwardSpeedKmh": 200.792,
+        "maxLateralDeviationM": 5.016,
+        "maxForwardSpeedKmh": 190.073,
         "cornerT": 0.75,
         "cornerSharpness": 0.357
       },
@@ -113,26 +100,20 @@
     {
       "scenario": "wrong-way-ai",
       "track": "indianapolis",
-      "pass": false,
+      "pass": true,
       "duration": 6,
       "steps": 720,
       "metrics": {
-        "timeToForwardAlignedS": 6,
-        "endAlignment": -1,
-        "endSpeedKmh": 69.053
+        "timeToForwardAlignedS": 2.542,
+        "endAlignment": 1,
+        "endSpeedKmh": 262.26
       },
       "thresholds": {
         "timeToForwardAlignedS": {
           "max": 4
         }
       },
-      "failures": [
-        {
-          "metric": "timeToForwardAlignedS",
-          "actual": 6,
-          "threshold": "<= 4"
-        }
-      ]
+      "failures": []
     },
     {
       "scenario": "full-ai-lap",
@@ -142,10 +123,10 @@
       "steps": 4800,
       "metrics": {
         "lapsCompleted": 0,
-        "maxWrongWaySeconds": 0.942,
+        "maxWrongWaySeconds": 2.858,
         "wallPinTimeS": 0,
-        "endSpeedKmh": 38.406,
-        "alongM": 1393.443
+        "endSpeedKmh": 0.349,
+        "alongM": 628.883
       },
       "thresholds": {
         "lapsCompleted": {
@@ -163,6 +144,11 @@
           "metric": "lapsCompleted",
           "actual": 0,
           "threshold": ">= 1"
+        },
+        {
+          "metric": "maxWrongWaySeconds",
+          "actual": 2.858333333333326,
+          "threshold": "<= 2"
         }
       ]
     }

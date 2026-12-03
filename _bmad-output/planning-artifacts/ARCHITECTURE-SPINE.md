@@ -94,7 +94,7 @@ graph TD
 | TypeScript | 7.x |
 | Three.js | r185+ |
 | Rapier.js | 0.19.3 |
-| Vite | 5.4 |
+| Vite | 8.x |
 | Web Audio API | Browser native |
 | WebGL2 | Browser native |
 

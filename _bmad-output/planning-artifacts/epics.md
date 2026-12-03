@@ -69,7 +69,7 @@ NFR10: Gamepad disconnect handling (fallback to keyboard)
 AR1: TypeScript 7.x for type safety and developer experience
 AR2: Three.js r185+ for WebGL2 3D rendering
 AR3: Rapier.js 0.19.3 for WASM-accelerated rigid body physics
-AR4: Vite 5.4 for dev server, bundling, HMR
+AR4: Vite 8 for dev server, bundling, HMR
 AR5: Fixed timestep physics at 120 Hz with accumulator pattern
 AR6: State machine: MENU → CAR_SELECT → TRACK_SELECT → COUNTDOWN → RACING → RESULTS → MENU
 AR7: Entity model: PlayerCar, AICars[], Track, Environment, Camera, Particles

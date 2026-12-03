@@ -9,12 +9,14 @@ export default defineConfig({
   build: {
     target: 'es2020',
     chunkSizeWarningLimit: 3000,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          three: ['three'],
-          loaders: ['three/examples/jsm/loaders/RGBELoader.js', 'three/examples/jsm/loaders/EXRLoader.js'],
-          postprocessing: ['three/examples/jsm/postprocessing/EffectComposer.js', 'three/examples/jsm/postprocessing/RenderPass.js', 'three/examples/jsm/postprocessing/UnrealBloomPass.js', 'three/examples/jsm/shaders/LuminosityHighPassShader.js', 'three/examples/jsm/shaders/CopyShader.js']
+        codeSplitting: {
+          groups: [
+            { name: 'three', test: /node_modules[\\/]three[\\/](?!examples)/, priority: 2 },
+            { name: 'loaders', test: /node_modules[\\/]three[\\/]examples[\\/]jsm[\\/]loaders[\\/]/, priority: 1 },
+            { name: 'postprocessing', test: /node_modules[\\/]three[\\/]examples[\\/]jsm[\\/](?:postprocessing|shaders)[\\/]/, priority: 1 }
+          ]
         }
       }
     }

@@ -22,8 +22,8 @@ _This file contains critical rules and patterns that AI agents must follow when 
 | Language | TypeScript | ^7.0.2 | `strict: true`, `noUnusedLocals`, `noUnusedParameters` |
 | 3D Rendering | Three.js | ^0.185.1 | WebGL2, PCFSoftShadowMap, ACESFilmicToneMapping, SRGBColorSpace |
 | Physics | Rapier3D | ^0.19.3 | WASM-accelerated, compat mode (`@dimforge/rapier3d-compat`) |
-| Bundler | Vite | ^5.4.21 | Dev on :3000, HMR, `target: es2020` |
-| Unit Tests | Vitest | ^4.1.10 | `globals: true`, `environment: node`, `include: src/**/*.test.ts` |
+| Bundler | Vite | ^8.3.5 | Dev on :3000, HMR, `target: es2020`; chunking via `rolldownOptions.output.codeSplitting` (Vite 8 / Rolldown) |
+| Unit Tests | Vitest | ^4.1.12 | `globals: true`, `environment: node`, `include: src/**/*.test.ts` |
 | E2E Tests | Playwright | ^1.61.1 | Full browser tests |
 | State Management | Vanilla TS (no framework) | — | 11-state machine, manual transition guards |
 | UI Rendering | HTML/CSS overlay on Three.js canvas | — | No canvas-based UI, no React/Vue/Svelte |

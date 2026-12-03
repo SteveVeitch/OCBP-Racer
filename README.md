@@ -217,7 +217,7 @@ Cars and tracks are released in two channels:
 - **Rapier.js 0.19.3** — WASM-accelerated rigid body physics
 - **Web Audio API** — Procedural audio synthesis (no audio files)
 - **TypeScript 7.x** — Type-safe development
-- **Vite 5.4** — Fast dev server and bundling
+- **Vite 8** — Fast dev server and bundling
 
 ### Physics Model
 

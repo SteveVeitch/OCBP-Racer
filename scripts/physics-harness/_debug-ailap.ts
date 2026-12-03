@@ -1,5 +1,4 @@
 import RAPIER from '@dimforge/rapier3d-compat'
-import * as THREE from 'three'
 import { createContext, markRapierInitialized, PHYSICS_DT } from './harness'
 
 async function main() {
